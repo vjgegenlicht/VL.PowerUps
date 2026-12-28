@@ -1,0 +1,743 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document xmlns:p="property" xmlns:r="reflection" Id="1Zc8wIHb6cDc7DVcp6TILd" LanguageVersion="2026.8.0" Version="0.128">
+  <NugetDependency Id="7O7gCm5b0JkvEZkdyJ5u55" Location="VL.CoreLib" />
+  <Patch Id="3BQw6XzduZGhkwmbQDtRao">
+    <Canvas Id="4IagzkqNSURablFbYDNd2K" DefaultCategory="HDE.PowerUps" CanvasType="FullCategory" />
+    <!--
+
+    ************************ Application ************************
+
+-->
+    <Node Name="Application" Bounds="100,100" Id="3b7EcWiE58YVPhRSqXPmFg">
+      <p:NodeReference>
+        <Choice Kind="ContainerDefinition" Name="Process" />
+        <FullNameCategoryReference ID="Primitive" />
+      </p:NodeReference>
+      <Patch Id="0FZvKBVs3zUSrFzJLvGACy">
+        <Canvas Id="0MyvZB3dcHBEKEq6u8KrdZ" CanvasType="Group">
+          <Pad Id="23SkK1Uq9bCnsU81FSXY3n" Bounds="98,80,420,25" ShowValueBox="true" isIOBox="true" Value="Power-ups: one group per editor extension">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">14</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="6kNrGtjtpnv9q7G7cQRQAm" Bounds="98,108,420,30" ShowValueBox="true" isIOBox="true" Value="Each one is a Command (shortcut, and a menu entry for some) and a node from VL.PowerUps.dll that owns the window. To add another, copy a group.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="5QiZIABjhYqlnXI505Qh1m" Comment="Menu entry" Bounds="100,190,95,15" ShowValueBox="true" isIOBox="true" Value="Minimap">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="3ztfDtIuA8xEYXPSefNE3A" Comment="Shortcut" Bounds="160,220,60,15" ShowValueBox="true" isIOBox="true" Value="Alt">
+            <p:TypeAnnotation LastCategoryFullName="IO.Keyboard" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Keys" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="0ZiGbIEC4wIqM0kHDeoUJ9" Bounds="180,242,60,15" ShowValueBox="true" isIOBox="true" Value="M">
+            <p:TypeAnnotation LastCategoryFullName="IO.Keyboard" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Keys" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="158,268,25,19" Id="5SQtMsd26P3AdmTf4KGzLQ">
+            <p:NodeReference LastCategoryFullName="System.BitsAndBytes" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="|" />
+            </p:NodeReference>
+            <Pin Id="2JQDWH8dYAAldrrtKhOPYl" Name="Input" Kind="InputPin" />
+            <Pin Id="7P5xI59LJPHHT6Aa5ruozh" Name="Input 2" Kind="InputPin" />
+            <Pin Id="6UUsFbRX61BJGOJDXVTylh" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="138,308,85,19" Id="7dAFkmkcqsXGxwL6qoWERs">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="7mFFGsQ49dYTUmFult0El2" Name="Name" Kind="InputPin" />
+            <Pin Id="38lQhFNHsxPNGtZ5dQWNE0" Name="Default" Kind="InputPin" />
+            <Pin Id="4LxTRCxJLZwB7oZY3lmbOM" Name="Keys" Kind="OutputPin" />
+            <Pin Id="28sq1fY4caaf9yB7PpAy86" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,350,125,19" Id="65A4bYiDww72vDfoN0Ys9q">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="3Er1BVMPy9eIoFewoSF6lF" Name="Name" Kind="InputPin" />
+            <Pin Id="29hTiD38iXqOK96YzVG7i2" Name="Visible" Kind="InputPin" />
+            <Pin Id="2AW0rzqyqlb3nIPKEKMlWv" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="3ndkhKaAwYcavkqyw32xk7" Name="Enabled" Kind="InputPin" />
+            <Pin Id="3ArAPut5G4PDaj5zVdv9Ld" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,400,65,19" Id="2SpicCZpic7y2IYrKPMcIW">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Minimap" />
+            </p:NodeReference>
+            <Pin Id="58Qxs9MYSv2dy6vcdnTcUB" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="5OcNTsfmod7KqZdA0WOed5" Name="Toggle" Kind="InputPin" />
+          </Node>
+          <Pad Id="4nHGciivoXXXIEWmpAIsxW" Bounds="180,400,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; A map of the active patch. Click or drag on it to go there, turn the mouse wheel to zoom.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="3gJdG0WS1MuMkCbnDUkDJE" Comment="Menu entry" Bounds="100,470,95,15" ShowValueBox="true" isIOBox="true" Value="Save Point">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="138,588,85,19" Id="2hYApkr7odDwoyfPHgEChw">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="7GOcFibdZGaDqs7rT2CtRz" Name="Name" Kind="InputPin" />
+            <Pin Id="5LPRIH3Bev4j2SS3vhMEip" Name="Default" Kind="InputPin" />
+            <Pin Id="0V6fKdlCnVEZITW5MGyJRL" Name="Keys" Kind="OutputPin" />
+            <Pin Id="2PpMvTBWUEwf9pY4rscCls" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,630,125,19" Id="5LUHqLUkyk2aOBEpOZL4eG">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="6bLDBnxFr1W3WaQ6Dc0WV3" Name="Name" Kind="InputPin" />
+            <Pin Id="1RDaDOGABFgbF2NLjGaMiY" Name="Visible" Kind="InputPin" DefaultValue="False" />
+            <Pin Id="0gVNXwa5u7gi1eyX9lQow6" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="1E1s42amFkunidROzKCDxG" Name="Enabled" Kind="InputPin" />
+            <Pin Id="3WrdL6eEuUK8GzQTfFv9gK" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,680,65,19" Id="3hEgEhNicPkQCnTM1wXVb7">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="SavePoint" />
+            </p:NodeReference>
+            <Pin Id="7D5MerPXnsAjopYcBqwV9R" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="569ywkvMaEXuJBi4IPw3GA" Name="Toggle" Kind="InputPin" />
+          </Node>
+          <Pad Id="5TkbTObjZ7e6hicqaJWJtd" Bounds="180,680,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; The documents with unsaved changes: how much was changed, with buttons to save or reset each.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="5yT6gI6EWwt7ng2lu2Tmn2" Comment="Menu entry" Bounds="100,1760,95,15" ShowValueBox="true" isIOBox="true" Value="Respawn">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="138,1878,85,19" Id="6goX6Jy7ab670Dw29MO1ls">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="6XI1hvjH66dnicuU1v5ANY" Name="Name" Kind="InputPin" />
+            <Pin Id="65tBXuALPQAaMH5ABQ2tAz" Name="Default" Kind="InputPin" />
+            <Pin Id="0dJPYZtiolbuqAMiqJ6hf8" Name="Keys" Kind="OutputPin" />
+            <Pin Id="1rk8cn7aLgERDlC6UM3dg5" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,1920,125,19" Id="0gpydGHz7Zm7PrKU0UOgti">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="6u2vc0uAfGb5PrLVMIfRzy" Name="Name" Kind="InputPin" />
+            <Pin Id="2xLjwxAodSdA2g8TgrrO6u" Name="Visible" Kind="InputPin" DefaultValue="False" />
+            <Pin Id="2h9nsPMJLVFbSz1blAAj2E" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="51rNKH8FCLsIUWtJNpEtsh" Name="Enabled" Kind="InputPin" />
+            <Pin Id="53GgBwEfVFh8pMP3t1yKjV" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,1970,65,19" Id="4COfy0g7lJlgJuT75MQUeZ">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Respawn" />
+            </p:NodeReference>
+            <Pin Id="6qbeKO4TDAN5byz7bHwsIC" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="0RurYKCZy2vezPmO1sFRJo" Name="Toggle" Kind="InputPin" />
+          </Node>
+          <Pad Id="4PMIJcpNgyHtwr0uMcKxQY" Bounds="180,1970,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; Brings back what vvvv saved on its own, for the active document or a whole project folder.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="2Ns7r3bfUzWCYixE5GZgrU" Comment="Menu entry" Bounds="100,2090,95,15" ShowValueBox="true" isIOBox="true" Value="Playtime">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="138,2208,85,19" Id="4t8vgHas74wGck18lMs6p3">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="0li0YulvyWQtgil7TjmxIN" Name="Name" Kind="InputPin" />
+            <Pin Id="58dXt2nTkG9ktyQM6Vrxe0" Name="Default" Kind="InputPin" />
+            <Pin Id="2w8339LLfaLiCoR2Q5ROMj" Name="Keys" Kind="OutputPin" />
+            <Pin Id="754CGM7PUPIjOswsXydCkb" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,2250,125,19" Id="7BShltSQfq1VynfHKL38Cz">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="2W6wSRNthAu06VvgFIZM03" Name="Name" Kind="InputPin" />
+            <Pin Id="6FKIkT2IzRxuoqSOAMDk4x" Name="Visible" Kind="InputPin" DefaultValue="False" />
+            <Pin Id="2SkJvCQ61YMCRpfv6DkUGx" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="1WMcWUHBIDNNVZTyn6LGD0" Name="Enabled" Kind="InputPin" />
+            <Pin Id="4dQhcMtkqSLDrxJnC0ZYL9" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,2300,65,19" Id="1YQQsLz5oDj7sVmY5EGERg">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Playtime" />
+            </p:NodeReference>
+            <Pin Id="3nMJSHVxKi9BJ1LUhbS0LE" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="5Oz0sIIva94mS4kwXDR21v" Name="Toggle" Kind="InputPin" />
+          </Node>
+          <Pad Id="4tXeN1ubXh8ob9fkryKNnT" Bounds="180,2300,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; Tells when you patched and on what, from the times of vvvv's own backups.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="49ourQvLhquydaHAUqemKN" Comment="Menu entry" Bounds="100,2420,95,15" ShowValueBox="true" isIOBox="true" Value="High Score">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="138,2538,85,19" Id="3rGDKvZ3qkmdsK4HMU4rO0">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="3BEF6SwRl2Id6DS96yVXD3" Name="Name" Kind="InputPin" />
+            <Pin Id="6u6LiP3GiYWIKvFaDdbcaW" Name="Default" Kind="InputPin" />
+            <Pin Id="3VmI3arVXbOjhVmCNQy88v" Name="Keys" Kind="OutputPin" />
+            <Pin Id="1Wlra8q47ysqGLRw1yvhpu" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,2580,125,19" Id="5ERAmWDlncaX0qJZYZuazF">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="1DinWrlB1AkgMKBYzsdquf" Name="Name" Kind="InputPin" />
+            <Pin Id="6VZbETBnK5T7Mri6L0f9Ok" Name="Visible" Kind="InputPin" DefaultValue="False" />
+            <Pin Id="0KPoYwVpi3CjjAAEWzIhwJ" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="7PgMYSaqYwAJZOG8dyrLNT" Name="Enabled" Kind="InputPin" />
+            <Pin Id="1MYOdJXOKobYnZE8KjpX8v" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,2630,65,19" Id="7emC4PuPw4XmJkcVUWduzl">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="HighScore" />
+            </p:NodeReference>
+            <Pin Id="6aQO9Pq6YUzMSStET2Z5Fb" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="3TnGjOHEDIpOffQ9KlRhLa" Name="Toggle" Kind="InputPin" />
+          </Node>
+          <Pad Id="51rJlmnukhq2WQwCGDfe5T" Bounds="180,2630,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; How far your mouse went, how many nodes you placed, and other things nobody needs to know.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="0dcOONHrV7Mi1eBNwH5RdI" Comment="Menu entry" Bounds="100,2750,95,15" ShowValueBox="true" isIOBox="true" Value="Cooldown">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="138,2868,85,19" Id="1i4gUhpZpIUCtKztfKdynz">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="529ydcIUMfpxEOegVr12eP" Name="Name" Kind="InputPin" />
+            <Pin Id="0dkJDvkSPGi1DK7kUlRIJ4" Name="Default" Kind="InputPin" />
+            <Pin Id="1nlJsR2ZZcRaKy7Ygi8Szt" Name="Keys" Kind="OutputPin" />
+            <Pin Id="6z8QFtRdz0TIMF9SpD64fp" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,2910,125,19" Id="5mCx1EFJAC3NSCnzxmhaA2">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="0Ey0NIdANAMEMpDpNbRzP5" Name="Name" Kind="InputPin" />
+            <Pin Id="7E4OGnoSPR0FTpgkvRTXUJ" Name="Visible" Kind="InputPin" DefaultValue="False" />
+            <Pin Id="47GcNPziFebjFZ4Sxwt5Xs" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="7Pfs5SXa0rkGDpDCQrdEgb" Name="Enabled" Kind="InputPin" />
+            <Pin Id="1PWYCx0zfho4qm4BzTPm5f" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,2960,65,19" Id="7KXY94JxNwl0dhAesF1vcE">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Cooldown" />
+            </p:NodeReference>
+            <Pin Id="79WDEFLu3XS7sGnJrgmtFv" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="6qBgKzu83IiGDEtvYdSO8h" Name="Toggle" Kind="InputPin" />
+          </Node>
+          <Pad Id="0kwGopqsE6v9BlfSlggPER" Bounds="180,2960,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; A timer for work and breaks, set by hand. When the work time is up, something happens on the patch.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="7Ogb7omyXtoLbeOqik5TnT" Comment="Menu entry" Bounds="100,3080,95,15" ShowValueBox="true" isIOBox="true" Value="Power-ups">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="1jKiZTB2adR16Aiuk59EWh" Comment="Shortcut" Bounds="160,3110,60,15" ShowValueBox="true" isIOBox="true" Value="Alt">
+            <p:TypeAnnotation LastCategoryFullName="IO.Keyboard" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Keys" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="5TIAvo9BcG2o8Gb18qCn1y" Bounds="180,3132,60,15" ShowValueBox="true" isIOBox="true" Value="W">
+            <p:TypeAnnotation LastCategoryFullName="IO.Keyboard" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Keys" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="158,3158,25,19" Id="57MckxKSfNxONPW26gcdWD">
+            <p:NodeReference LastCategoryFullName="System.BitsAndBytes" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="|" />
+            </p:NodeReference>
+            <Pin Id="0V0vFvPnBfw1F2tjDzWqGN" Name="Input" Kind="InputPin" />
+            <Pin Id="16OozlK8K3Q3TyK5YXaz3m" Name="Input 2" Kind="InputPin" />
+            <Pin Id="4mqF4pFEvcwBMQaFxkRP9q" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="138,3198,85,19" Id="49GGMFDHK5qK7HAUDPWc2N">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="6XQqyezuzSR0I5SgDjiGlF" Name="Name" Kind="InputPin" />
+            <Pin Id="6OBaZ9qU0o6CoN3srkg5un" Name="Default" Kind="InputPin" />
+            <Pin Id="61jZRudMGk875njmkZwBqi" Name="Keys" Kind="OutputPin" />
+            <Pin Id="7EyLLHihvLxf7nsJU6LlWa" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,3240,125,19" Id="7FggZl0dDdhCf3bs4pnoLC">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="0pAmu4kuXoZ8UZSzWbaHpn" Name="Name" Kind="InputPin" />
+            <Pin Id="5WAwjBqMJZFmISoowHcCW7" Name="Visible" Kind="InputPin" />
+            <Pin Id="3hLCErtgQtIgThdjRVWWtE" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="65X7A7kCgMwyPy6v7GNpD3" Name="Enabled" Kind="InputPin" />
+            <Pin Id="2AcUPuClHqgwhb46VF5cEE" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,3290,65,19" Id="5j9WZG2fdIjmeGPa8svpPB">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Inventory" />
+            </p:NodeReference>
+            <Pin Id="23xa7asoKLoX4m3QKSwL8o" Name="Toggle" Kind="InputPin" />
+          </Node>
+          <Pad Id="4jP4JLeYxzRQGT1zS484bE" Bounds="180,3290,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; A slot for each power-up with a window. The one shortcut to remember.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="1jNsevXpaprsNLDHZAKx43" Comment="Menu entry" Bounds="100,750,95,15" ShowValueBox="true" isIOBox="true" Value="Tab Deck">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="138,868,85,19" Id="0GBgXNArL04SgZs95NJanQ">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="7PtrbzjUzMvaYrD9BVDfDm" Name="Name" Kind="InputPin" />
+            <Pin Id="3VqYx71tPkrQGStXLWut9p" Name="Default" Kind="InputPin" />
+            <Pin Id="1srvlcKmhVMKKdlujNmsBn" Name="Keys" Kind="OutputPin" />
+            <Pin Id="6gUVOZdL0TfILhdql3hv3v" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,910,125,19" Id="2yAy8uIImsHJaOojFyl6n6">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="4E4BFhFQ9k1oCbeMbx3U8y" Name="Name" Kind="InputPin" />
+            <Pin Id="0htCZj4eblh5uqAus2jdSx" Name="Visible" Kind="InputPin" DefaultValue="False" />
+            <Pin Id="5D4c829YnfagOLFuZwBAXB" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="496TCHTpM7573WbgcZ7ywb" Name="Enabled" Kind="InputPin" />
+            <Pin Id="6wbGohzeqDfovYdDTtHRHM" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,960,65,19" Id="7WeIG307taTggmHw9Xw5sE">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="TabDeck" />
+            </p:NodeReference>
+            <Pin Id="69H6syGLiH0kxa1AHLDFOS" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="3ghNVwEiHEgKeRpOCHFNey" Name="Toggle" Kind="InputPin" />
+          </Node>
+          <Pad Id="2Zwrjc7smJ7rSqzmUFdfja" Bounds="180,960,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; All open tabs as small pictures, grouped by document. Closes those you don't use any more.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="09JX51rVwMxqmQa03oU9mr" Comment="Menu entry" Bounds="100,1030,95,15" ShowValueBox="true" isIOBox="true" Value="Fast Travel">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="6v1i0F5gxT7tOU6us8FGDn" Comment="Shortcut" Bounds="160,1060,60,15" ShowValueBox="true" isIOBox="true" Value="Control">
+            <p:TypeAnnotation LastCategoryFullName="IO.Keyboard" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Keys" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="65AA913ztEgWnOzajkcQVW" Bounds="180,1082,60,15" ShowValueBox="true" isIOBox="true" Value="Tab">
+            <p:TypeAnnotation LastCategoryFullName="IO.Keyboard" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="Keys" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="158,1108,25,19" Id="2cru6UdQIYHITtC1bV421l">
+            <p:NodeReference LastCategoryFullName="System.BitsAndBytes" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="|" />
+            </p:NodeReference>
+            <Pin Id="105gu6WDh5nRA6ygOITuVY" Name="Input" Kind="InputPin" />
+            <Pin Id="5qnPCurfRsGItvt5sXKKwC" Name="Input 2" Kind="InputPin" />
+            <Pin Id="6HNmkhUlnnfXPWYPtGOluZ" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="138,1148,85,19" Id="6jgJx5Hh698Nxoi3DwqbdZ">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="4hb3X1skzb7eiq8HoAfL3h" Name="Name" Kind="InputPin" />
+            <Pin Id="4kdbzO5uiJ5NTfdls03Slr" Name="Default" Kind="InputPin" />
+            <Pin Id="1VPoYsq4R072On82woepGq" Name="Keys" Kind="OutputPin" />
+            <Pin Id="0OF8FkxR9QLcBpbPRJeGm5" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,1190,125,19" Id="4xGewqBYvg542ZkOWj4BlU">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="1YanlKKUECVaRyaOlgtZoC" Name="Name" Kind="InputPin" />
+            <Pin Id="3i6DodffJfgLLzfRCWWMof" Name="Visible" Kind="InputPin" DefaultValue="False" />
+            <Pin Id="1GMoEyAMg9rGXzSIJVFiy6" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="3bh4HIBz0wIbQRXXdRiPuq" Name="Enabled" Kind="InputPin" />
+            <Pin Id="66hSptYMUVwOvAOOtZRdmG" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Pad Id="2lKEvp121zzZFnzcqs1Rt5" Comment="Menu entry" Bounds="340,1030,95,15" ShowValueBox="true" isIOBox="true" Value="Fast Travel: Back">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="378,1148,85,19" Id="5bTvFYHhP68gn17Wb18JQ7">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="3Hd8FhqX9nVp5jLckXEnjR" Name="Name" Kind="InputPin" />
+            <Pin Id="3OjP1CD2dDPvR76Z9Xtbpx" Name="Default" Kind="InputPin" />
+            <Pin Id="2cwWaXl9AzJSi8v4Y440Qn" Name="Keys" Kind="OutputPin" />
+            <Pin Id="2JuzdPYOlcUAwzlTdtQOmR" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="338,1190,125,19" Id="6oxHPI9wXElvTq1QsTQPGN">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="6juh2r7EJ3Xdo6JqI6SmRD" Name="Name" Kind="InputPin" />
+            <Pin Id="6RK4w1IRKuhIJ1JifHM5Cx" Name="Visible" Kind="InputPin" DefaultValue="False" />
+            <Pin Id="5v1VWU7isLtOxnwg3ulamq" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="3rJFgftZjAbE0PuyV2Rzgy" Name="Enabled" Kind="InputPin" />
+            <Pin Id="3NdmJ521YktEOWtIw0FPNT" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Pad Id="57glhtTSzf79r2J601KTQ5" Comment="Menu entry" Bounds="580,1030,95,15" ShowValueBox="true" isIOBox="true" Value="Fast Travel: Root">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="618,1148,85,19" Id="1cSPVXShguuYXZvBROdJvj">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="58aUKEHvSBVaXKwck16neI" Name="Name" Kind="InputPin" />
+            <Pin Id="4PEcFxRaeXd5UA0Bjs81qp" Name="Default" Kind="InputPin" />
+            <Pin Id="2EnsTywROLAdNvco9SfSrP" Name="Keys" Kind="OutputPin" />
+            <Pin Id="1UqurBFpA9meOZ61tq5SvS" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="578,1190,125,19" Id="0fbL0bexpeUyZluvInGWMF">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="3eRr43CpzQpDi6omWRt2vF" Name="Name" Kind="InputPin" />
+            <Pin Id="13HTA5QY5Q0BhcyHkM7KzM" Name="Visible" Kind="InputPin" DefaultValue="False" />
+            <Pin Id="6tyuOyX9cyKykKw1RbhmV4" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="2uQ5tiooIWIZWh6yjKz6xF" Name="Enabled" Kind="InputPin" />
+            <Pin Id="0W7D3xhlhnVRZeYvISTO6I" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,1240,65,19" Id="6GKCFCqy7IUyZdF9ZegW0s">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="FastTravel" />
+            </p:NodeReference>
+            <Pin Id="21rzVBoqCWrOBLK75ZnGYU" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="1EC45sCiZvScjY46rpjlDl" Name="Toggle" Kind="InputPin" />
+            <Pin Id="43rrnPmbycXFEaUPl8npO0" Name="Back" Kind="InputPin" />
+            <Pin Id="03Ve2lMmR7GWvaiV3fUqif" Name="Root" Kind="InputPin" />
+          </Node>
+          <Pad Id="2s56aTq5wooY6HSenwZ7Mx" Bounds="180,1240,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; Gets around in the running application: from the root to any nested process node and back, by arrow keys or typing a name.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Node Bounds="98,1330,65,19" Id="6gkcfcQY7iuYzDf9zEGw0S">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="LinkPortal" />
+            </p:NodeReference>
+          </Node>
+          <Node Bounds="98,3730,65,19" Id="6hLdgdQY7jvYzEg9zFHw0T">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Combo" />
+            </p:NodeReference>
+          </Node>
+          <Pad Id="21RZvbOQcwRoblk75zNgyu" Bounds="180,1330,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; Carries a link into nested patches: hold Ctrl+Alt while you draw a link and click a node. Delete the node to turn it off.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="32SAwcPRdxSpcml86zOhzv" Bounds="180,3730,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; A ring with what usually comes next: hold Tab while you draw a link from an output.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="5JtCpdksfypC6ngsrxV1HE" Comment="Menu entry" Bounds="100,1420,95,15" ShowValueBox="true" isIOBox="true" Value="Live View">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="138,1538,85,19" Id="3oE8ELmtaWZZl0uh8TjcBr">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="4QTATuDmrDMuGZ5Sloqd9m" Name="Name" Kind="InputPin" />
+            <Pin Id="5MXzNXRpWDDBUcc1lXCsxo" Name="Default" Kind="InputPin" />
+            <Pin Id="1CdqzpXMtHz62b4XWDs7SW" Name="Keys" Kind="OutputPin" />
+            <Pin Id="64UD0zxhQMPUkzVzp3tqH2" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,1580,125,19" Id="242AW2sbBy3ncfhkBjnOvW">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="3GXvNBq67E7vJyn8xgmkQz" Name="Name" Kind="InputPin" />
+            <Pin Id="6bnKGGM0xF6yHXKv6cMpIk" Name="Visible" Kind="InputPin" DefaultValue="False" />
+            <Pin Id="5jGI6cnbbGFjTzvfSLyfpj" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="5QYGNvG2ZJQuVRYFwpDNMo" Name="Enabled" Kind="InputPin" />
+            <Pin Id="3TEUa39RMSbYUVNeP1kVb5" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,1630,65,19" Id="3UB1lpDDcE49NkO6wBz2pi">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="LiveView" />
+            </p:NodeReference>
+            <Pin Id="1yQF9zz607vJJMCyDe1mIQ" Name="Toggle" Kind="InputPin" />
+          </Node>
+          <Pad Id="3DTW5z1m2KuWLJVXrxjeH3" Bounds="180,1630,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; Hold the shortcut to see events, nulls and what doesn't run in the patch. Tap it to keep that on.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="5585ivOmkRNjZ7PswExpDR" Bounds="98,1700,330,19" ShowValueBox="true" isIOBox="true" Value="https://thegraybook.vvvv.org/reference/extending/editor-extensions.html">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Link</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="5vX9AyMwkYEkRmwsOOhVhK" Comment="Menu entry" Bounds="100,3410,115,15" ShowValueBox="true" isIOBox="true" Value="Power-up Settings">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="CoreLibBasics.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="138,3528,85,19" Id="504UnuINmbhuOmvRLn7Ltx">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Shortcut" />
+            </p:NodeReference>
+            <Pin Id="4IGxlGuWXujZAIYEXJG2nD" Name="Name" Kind="InputPin" />
+            <Pin Id="4PZOF2il4uLuLZbMSglCjH" Name="Default" Kind="InputPin" />
+            <Pin Id="2sgv4BAbagkuY2XGlCqdqB" Name="Keys" Kind="OutputPin" />
+            <Pin Id="5fSizGYK7tbRC5anfvbH0F" Name="Is Enabled" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,3570,125,19" Id="3zIo19g1gWj9EAAS6vUhG7">
+            <p:NodeReference LastCategoryFullName="HDE" LastDependency="VL.HDE.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Command" />
+            </p:NodeReference>
+            <Pin Id="49JdbCO3XV9uWegVCgc494" Name="Name" Kind="InputPin" />
+            <Pin Id="4V1vSKHi4OLCQ52cKjs2RH" Name="Visible" Kind="InputPin" />
+            <Pin Id="65VHvSsPPga5qID8Ba5qSQ" Name="Shortcut" Kind="InputPin" />
+            <Pin Id="3RGiVa6VE8cRZK1MuXzAHL" Name="Enabled" Kind="InputPin" />
+            <Pin Id="2CN2usr84KDrZ9dI3qKbVP" Name="On Execute" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="98,3620,65,19" Id="0gwM8bCSqn3ZMic1xUOVme">
+            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="ProcessAppFlag" Name="Settings" />
+            </p:NodeReference>
+            <Pin Id="6iI8M1OVfv6kaflljOKMRS" Name="Open" Kind="InputPin" />
+          </Node>
+          <Pad Id="7jApK2xBQVgylVjMnG5PgK" Bounds="180,3620,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; Switches power-ups on and off, with their options and shortcuts.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+        </Canvas>
+        <Patch Id="6n4AQooNI1TlHlPaWET96Q" Name="Create" />
+        <Patch Id="13lMaNjRDkXng2aoFANVqs" Name="Update" />
+        <ProcessDefinition Id="2CLUbEjWeuMvaEnk7m3b78">
+          <Fragment Id="2J1Jy4TSflGFX02Ev1iNNj" Patch="6n4AQooNI1TlHlPaWET96Q" Enabled="true" />
+          <Fragment Id="6faBNZzWWo0V6ry83HXR16" Patch="13lMaNjRDkXng2aoFANVqs" Enabled="true" />
+        </ProcessDefinition>
+        <Link Id="1kI0bMz0uypjYsjs77UUSY" Ids="5QiZIABjhYqlnXI505Qh1m,3Er1BVMPy9eIoFewoSF6lF" />
+        <Link Id="5aGy8g2YWmjp7OR78ZoXji" Ids="3ztfDtIuA8xEYXPSefNE3A,2JQDWH8dYAAldrrtKhOPYl" />
+        <Link Id="74cct21VsgLDS5uUpTy2MV" Ids="0ZiGbIEC4wIqM0kHDeoUJ9,7P5xI59LJPHHT6Aa5ruozh" />
+        <Link Id="6NTX0S5R7dkl56cY5NRj9c" Ids="6UUsFbRX61BJGOJDXVTylh,38lQhFNHsxPNGtZ5dQWNE0" />
+        <Link Id="3Th3MiCGKjhlVVh8r34Yf8" Ids="3ArAPut5G4PDaj5zVdv9Ld,5OcNTsfmod7KqZdA0WOed5" />
+        <Link Id="5V2Rv9V1ULIcIlNK1Ey4Sr" Ids="5QiZIABjhYqlnXI505Qh1m,7mFFGsQ49dYTUmFult0El2" />
+        <Link Id="79y8zcouLTvt36xwh8Ao8o" Ids="4LxTRCxJLZwB7oZY3lmbOM,2AW0rzqyqlb3nIPKEKMlWv" />
+        <Link Id="66oTME68FjtOAs2STLwJp0" Ids="3gJdG0WS1MuMkCbnDUkDJE,6bLDBnxFr1W3WaQ6Dc0WV3" />
+        <Link Id="1hre5viPgyHCtKhVZe96Ex" Ids="3WrdL6eEuUK8GzQTfFv9gK,569ywkvMaEXuJBi4IPw3GA" />
+        <Link Id="0lcW01GSVaicMExbfwXp2o" Ids="3gJdG0WS1MuMkCbnDUkDJE,7GOcFibdZGaDqs7rT2CtRz" />
+        <Link Id="2b6prggzQR0skEfiyF9TNV" Ids="0V6fKdlCnVEZITW5MGyJRL,0gVNXwa5u7gi1eyX9lQow6" />
+        <Link Id="66SFwUzsUPALJEPmj0Lcm3" Ids="5yT6gI6EWwt7ng2lu2Tmn2,6u2vc0uAfGb5PrLVMIfRzy" />
+        <Link Id="2muYW2JmJkCTHiTgopQoem" Ids="53GgBwEfVFh8pMP3t1yKjV,0RurYKCZy2vezPmO1sFRJo" />
+        <Link Id="5dd2PnsR2yqxTTg03CRfdy" Ids="5yT6gI6EWwt7ng2lu2Tmn2,6XI1hvjH66dnicuU1v5ANY" />
+        <Link Id="69khq2cZifXKQxkyxLFBwG" Ids="0dJPYZtiolbuqAMiqJ6hf8,2h9nsPMJLVFbSz1blAAj2E" />
+        <Link Id="4tmQ0Qa7Ymr8VDZMMlolKq" Ids="2Ns7r3bfUzWCYixE5GZgrU,2W6wSRNthAu06VvgFIZM03" />
+        <Link Id="57sbDKDpWovHtNBpYxQOT1" Ids="4dQhcMtkqSLDrxJnC0ZYL9,5Oz0sIIva94mS4kwXDR21v" />
+        <Link Id="7jjXGLV8ifSw5jnktODFJ5" Ids="2Ns7r3bfUzWCYixE5GZgrU,0li0YulvyWQtgil7TjmxIN" />
+        <Link Id="3USpMfC8mGmxBOAhusnXoO" Ids="2w8339LLfaLiCoR2Q5ROMj,2SkJvCQ61YMCRpfv6DkUGx" />
+        <Link Id="46RmIUUAGA6CDmA4MZYvJ7" Ids="49ourQvLhquydaHAUqemKN,1DinWrlB1AkgMKBYzsdquf" />
+        <Link Id="6a1pwA3jHfeWKqv6SHzFOh" Ids="1MYOdJXOKobYnZE8KjpX8v,3TnGjOHEDIpOffQ9KlRhLa" />
+        <Link Id="7JqfHmBt5BkaQX8aBPekH7" Ids="49ourQvLhquydaHAUqemKN,3BEF6SwRl2Id6DS96yVXD3" />
+        <Link Id="4RdocUBn42yWLG1e9tFSuu" Ids="3VmI3arVXbOjhVmCNQy88v,0KPoYwVpi3CjjAAEWzIhwJ" />
+        <Link Id="4QZX1W5s82tPokn0EHStfV" Ids="0dcOONHrV7Mi1eBNwH5RdI,0Ey0NIdANAMEMpDpNbRzP5" />
+        <Link Id="0Je0hsZR6GzsiubjsKcx4N" Ids="1PWYCx0zfho4qm4BzTPm5f,6qBgKzu83IiGDEtvYdSO8h" />
+        <Link Id="3K9Q6g8uXSeMLjzj4mfydf" Ids="0dcOONHrV7Mi1eBNwH5RdI,529ydcIUMfpxEOegVr12eP" />
+        <Link Id="1isKfOHmj9F8EQ1eb37Epx" Ids="1nlJsR2ZZcRaKy7Ygi8Szt,47GcNPziFebjFZ4Sxwt5Xs" />
+        <Link Id="0XTsxdzhzHvnlzCckqvTzg" Ids="7Ogb7omyXtoLbeOqik5TnT,0pAmu4kuXoZ8UZSzWbaHpn" />
+        <Link Id="6ocCHe2RUg4iKfLdKhGg9u" Ids="1jKiZTB2adR16Aiuk59EWh,0V0vFvPnBfw1F2tjDzWqGN" />
+        <Link Id="2H58Tic4NEFUYoJ4Vh5p9W" Ids="5TIAvo9BcG2o8Gb18qCn1y,16OozlK8K3Q3TyK5YXaz3m" />
+        <Link Id="5H61JrKPMeM5ctAIeBuJVA" Ids="4mqF4pFEvcwBMQaFxkRP9q,6OBaZ9qU0o6CoN3srkg5un" />
+        <Link Id="2TCgN5P0m3AvWj6gZfLWTd" Ids="2AcUPuClHqgwhb46VF5cEE,23xa7asoKLoX4m3QKSwL8o" />
+        <Link Id="1TB8QnwgSXH4TCtmkybejU" Ids="7Ogb7omyXtoLbeOqik5TnT,6XQqyezuzSR0I5SgDjiGlF" />
+        <Link Id="7Vy9WhhCpR11qShL3PwBhR" Ids="61jZRudMGk875njmkZwBqi,3hLCErtgQtIgThdjRVWWtE" />
+        <Link Id="3kNOcAxxzZpGmnaWZ8XFnb" Ids="1jNsevXpaprsNLDHZAKx43,4E4BFhFQ9k1oCbeMbx3U8y" />
+        <Link Id="3OSWgEBVwDuW1i0VoTwwiw" Ids="6wbGohzeqDfovYdDTtHRHM,3ghNVwEiHEgKeRpOCHFNey" />
+        <Link Id="2GmQ24xvafvzRJnTMFrwJR" Ids="1jNsevXpaprsNLDHZAKx43,7PtrbzjUzMvaYrD9BVDfDm" />
+        <Link Id="5nxx6CEqHxPKOVYXBraFUY" Ids="1srvlcKmhVMKKdlujNmsBn,5D4c829YnfagOLFuZwBAXB" />
+        <Link Id="0zcJyISWtSha1a4OLwNgHc" Ids="09JX51rVwMxqmQa03oU9mr,1YanlKKUECVaRyaOlgtZoC" />
+        <Link Id="67MM97Siw9A3VaILMy5uwg" Ids="6v1i0F5gxT7tOU6us8FGDn,105gu6WDh5nRA6ygOITuVY" />
+        <Link Id="2no8BLRi1Ub6WeRECkeb2y" Ids="65AA913ztEgWnOzajkcQVW,5qnPCurfRsGItvt5sXKKwC" />
+        <Link Id="36dRw1513kMVTHPY4tCWNX" Ids="6HNmkhUlnnfXPWYPtGOluZ,4kdbzO5uiJ5NTfdls03Slr" />
+        <Link Id="1buti2ggoayjkABrZoDHMy" Ids="66hSptYMUVwOvAOOtZRdmG,1EC45sCiZvScjY46rpjlDl" />
+        <Link Id="23lYY5XCNeSjgUyF7YUSkO" Ids="09JX51rVwMxqmQa03oU9mr,4hb3X1skzb7eiq8HoAfL3h" />
+        <Link Id="5QbT6NA7eVEIpoWzKlGLyU" Ids="1VPoYsq4R072On82woepGq,1GMoEyAMg9rGXzSIJVFiy6" />
+        <Link Id="5zrWLlPmrmXb1QwhhtaRRC" Ids="2lKEvp121zzZFnzcqs1Rt5,6juh2r7EJ3Xdo6JqI6SmRD" />
+        <Link Id="41iMCenFO1f3xsgdmiVtUX" Ids="3NdmJ521YktEOWtIw0FPNT,43rrnPmbycXFEaUPl8npO0" />
+        <Link Id="3U72aJAUH136laqBUyz7NJ" Ids="2lKEvp121zzZFnzcqs1Rt5,3Hd8FhqX9nVp5jLckXEnjR" />
+        <Link Id="0jOw0XdE847UMb7GGQyVKJ" Ids="2cwWaXl9AzJSi8v4Y440Qn,5v1VWU7isLtOxnwg3ulamq" />
+        <Link Id="3LbmEI9IEf789dR7mMPhzV" Ids="57glhtTSzf79r2J601KTQ5,3eRr43CpzQpDi6omWRt2vF" />
+        <Link Id="1Z3GAgPofwfjvCZGtwMfh7" Ids="0W7D3xhlhnVRZeYvISTO6I,03Ve2lMmR7GWvaiV3fUqif" />
+        <Link Id="6gTIyma4mr6ISuy0GCqNPr" Ids="57glhtTSzf79r2J601KTQ5,58aUKEHvSBVaXKwck16neI" />
+        <Link Id="2RfgrxQ2iW1ygzjwYc0lVt" Ids="2EnsTywROLAdNvco9SfSrP,6tyuOyX9cyKykKw1RbhmV4" />
+        <Link Id="3hTwfeRIHINzhO67oPRk5Z" Ids="5JtCpdksfypC6ngsrxV1HE,3GXvNBq67E7vJyn8xgmkQz" />
+        <Link Id="4C1REFSbkfbk2jziJmbcJu" Ids="3TEUa39RMSbYUVNeP1kVb5,1yQF9zz607vJJMCyDe1mIQ" />
+        <Link Id="5fL0spNpe2Tz7WszDVIZwD" Ids="5JtCpdksfypC6ngsrxV1HE,4QTATuDmrDMuGZ5Sloqd9m" />
+        <Link Id="33zhvMT22wtoqbO5zQ5lZ0" Ids="1CdqzpXMtHz62b4XWDs7SW,5jGI6cnbbGFjTzvfSLyfpj" />
+        <Link Id="7BHStixUJ4z4rRO3gT6Oe8" Ids="28sq1fY4caaf9yB7PpAy86,29hTiD38iXqOK96YzVG7i2" />
+        <Link Id="2m1kBh7hIvctVoHbfrcukm" Ids="28sq1fY4caaf9yB7PpAy86,3ndkhKaAwYcavkqyw32xk7" />
+        <Link Id="4lKRK7ZseyhwSkLaqtImy8" Ids="2PpMvTBWUEwf9pY4rscCls,1E1s42amFkunidROzKCDxG" />
+        <Link Id="0YJOodPb7wtTK88iI8oEb8" Ids="1rk8cn7aLgERDlC6UM3dg5,51rNKH8FCLsIUWtJNpEtsh" />
+        <Link Id="459SESUBBcQEDEM2RiYQS6" Ids="754CGM7PUPIjOswsXydCkb,1WMcWUHBIDNNVZTyn6LGD0" />
+        <Link Id="67QfUDmjGa5z5KOahcR2SZ" Ids="1Wlra8q47ysqGLRw1yvhpu,7PgMYSaqYwAJZOG8dyrLNT" />
+        <Link Id="7hzPdspN9YYBEo31KkdpLK" Ids="6z8QFtRdz0TIMF9SpD64fp,7Pfs5SXa0rkGDpDCQrdEgb" />
+        <Link Id="5YOjbU1WfLyYdFGl0bz8GX" Ids="7EyLLHihvLxf7nsJU6LlWa,5WAwjBqMJZFmISoowHcCW7" />
+        <Link Id="4T2HVGA9aH6Xpyjxb0l8qE" Ids="7EyLLHihvLxf7nsJU6LlWa,65X7A7kCgMwyPy6v7GNpD3" />
+        <Link Id="78YmlKHeeQlZafP7cNIZGJ" Ids="6gUVOZdL0TfILhdql3hv3v,496TCHTpM7573WbgcZ7ywb" />
+        <Link Id="40x0WGejygDyK2OHD4ubiW" Ids="0OF8FkxR9QLcBpbPRJeGm5,3bh4HIBz0wIbQRXXdRiPuq" />
+        <Link Id="5mTq6JxOlVS4lpwUK0eyK2" Ids="2JuzdPYOlcUAwzlTdtQOmR,3rJFgftZjAbE0PuyV2Rzgy" />
+        <Link Id="6RatW6C3xJPEltBD4Urn31" Ids="1UqurBFpA9meOZ61tq5SvS,2uQ5tiooIWIZWh6yjKz6xF" />
+        <Link Id="7UDvjBx3QdP8AIzswcAEsP" Ids="64UD0zxhQMPUkzVzp3tqH2,5QYGNvG2ZJQuVRYFwpDNMo" />
+        <Link Id="62pl44bUBdo61Tr9QBlDpz" Ids="5vX9AyMwkYEkRmwsOOhVhK,4IGxlGuWXujZAIYEXJG2nD" />
+        <Link Id="2w6smLA0gx2QZp3Ltancbt" Ids="5vX9AyMwkYEkRmwsOOhVhK,49JdbCO3XV9uWegVCgc494" />
+        <Link Id="0g1nBL43EMF7XA83Jalg1T" Ids="2sgv4BAbagkuY2XGlCqdqB,65VHvSsPPga5qID8Ba5qSQ" />
+        <Link Id="0u9mFUVMYkys8iPSsO1SHW" Ids="2CN2usr84KDrZ9dI3qKbVP,6iI8M1OVfv6kaflljOKMRS" />
+      </Patch>
+    </Node>
+  </Patch>
+  <NugetDependency Id="3N8XVCgSH2kPeRS9iRGf3M" Location="VL.HDE" />
+  <PlatformDependency Id="54K48GC2ASdOD0LceDK738" Location="./lib/net10.0-windows7.0/VL.PowerUps.dll" />
+</Document>

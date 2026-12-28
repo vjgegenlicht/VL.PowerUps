@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows7.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <!-- vvvv ships some assemblies that also exist in .NET. The editor resolves them at runtime. -->
+    <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
+    <RootNamespace>VL.PowerUps</RootNamespace>
+    <Version>0.1.0</Version>
+    <!-- Keeps the folder it was built in out of the DLL. -->
+    <PathMap>$(MSBuildProjectDirectory)=/VL.PowerUps</PathMap>
+    <DebugType>portable</DebugType>
+    <!-- Goes straight into the package's lib folder, where VL.PowerUps.HDE.vl references it. -->
+    <OutputPath>..\..\lib</OutputPath>
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+    <!-- 8.0 is the oldest supported version, so compile against that one. Override: dotnet build -p:VvvvDir="..." -->
+    <VvvvDir Condition="'$(VvvvDir)' == ''">C:\Program Files\vvvv\vvvv_gamma_8.0-win-x64</VvvvDir>
+    <VlHdeDir Condition="'$(VlHdeDir)' == ''">$(USERPROFILE)\.nuget\packages\vl.hde\2026.8.0\lib\net10.0-windows7.0</VlHdeDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- All of these are loaded by the editor already: compile against them, never ship them. -->
+    <VvvvReference Include="VL.AppServices;VL.Core;VL.Core.Skia;VL.Core.Skia.Windows;VL.Lang;VL.UI.Core;VL.UI.Forms" />
+    <VvvvReference Include="SkiaSharp;System.Reactive;Microsoft.VisualStudio.Threading;Stride.Core.Mathematics;WeifenLuo.WinFormsUI.Docking" />
+    <VvvvReference Include="Microsoft.Extensions.DependencyInjection.Abstractions;Microsoft.Extensions.Logging.Abstractions" />
+    <!-- A package that comes with the editor. vvvv puts it into the NuGet cache when it starts for the first time. -->
+    <Reference Include="VL.HDE" HintPath="$(VlHdeDir)\VL.HDE.dll" Private="false" />
+    <Reference Include="@(VvvvReference)" HintPath="$(VvvvDir)\%(Identity).dll" Private="false" />
+  </ItemGroup>
+</Project>

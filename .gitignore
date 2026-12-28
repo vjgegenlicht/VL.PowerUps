@@ -1,0 +1,12 @@
+# Build leftovers. The DLL in lib is committed on purpose: it is built locally, see README.
+bin/
+obj/
+*.pdb
+*.deps.json
+*.nupkg
+.vs/
+*.user
+
+# vvvv's own backups
+.backup/
+*.vl.bak

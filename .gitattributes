@@ -1,0 +1,7 @@
+* text=auto
+# vvvv writes these itself: keep them byte for byte.
+*.vl -text
+*.tsv text eol=lf
+*.bat text eol=crlf
+*.dll binary
+*.png binary

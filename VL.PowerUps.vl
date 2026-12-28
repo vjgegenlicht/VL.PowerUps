@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document xmlns:p="property" xmlns:r="reflection" Id="2OdQROB72ACmMgQW2Aigoq" LanguageVersion="2026.8.0" Version="0.128">
+  <NugetDependency Id="4aZyT5mvx9vCglo8SCaNHk" Location="VL.CoreLib" />
+  <Patch Id="4xpoAf3qCJu9UsrfgKn1Qf">
+    <Canvas Id="5hNqujQAbnls13DZ8O2zdc" DefaultCategory="PowerUps" CanvasType="FullCategory" />
+    <!--
+
+    ************************ Application ************************
+
+-->
+    <Node Name="Application" Bounds="100,100" Id="1YQce2757oM6b0NP2m3hsP">
+      <p:NodeReference>
+        <Choice Kind="ContainerDefinition" Name="Process" />
+        <FullNameCategoryReference ID="Primitive" />
+      </p:NodeReference>
+      <Patch Id="1j5qrqXKfyYNHXMgeFeJdB">
+        <Canvas Id="24zUIkIFQpuYknX05hCdot" CanvasType="Group">
+          <Pad Id="0XG2sn3h6BC3mKG4JW8fPl" Bounds="98,80,430,60" ShowValueBox="true" isIOBox="true" Value="VL.PowerUps adds extensions to the editor, not nodes to your patches. They are in VL.PowerUps.HDE.vl and run as long as an open document references this package.">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+        </Canvas>
+        <Patch Id="7fbZJp4pNdHwZ59XJkRO0E" Name="Create" />
+        <Patch Id="4VkAdywFFx1FDEgQgN3B6l" Name="Update" />
+        <ProcessDefinition Id="5ESzqFUQx3QLc71M1MTIBU">
+          <Fragment Id="45l0XeTp1Z7hVAhYT687rw" Patch="7fbZJp4pNdHwZ59XJkRO0E" Enabled="true" />
+          <Fragment Id="42AOQGJxxlA3lH1MdlmN30" Patch="4VkAdywFFx1FDEgQgN3B6l" Enabled="true" />
+        </ProcessDefinition>
+      </Patch>
+    </Node>
+  </Patch>
+</Document>
