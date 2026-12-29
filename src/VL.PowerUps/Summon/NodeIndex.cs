@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using VL.Core;
@@ -85,27 +86,74 @@ sealed class NodeEntry
     public string Takes => _takes ??= TypesOf(Definition.Inputs);
     public string Gives => _gives ??= TypesOf(Definition.Outputs);
 
-    static string TypesOf(ImmutableArray<IPinDefinitionSymbol> pins) => string.Concat(pins.Where(Spot.IsShown).Select(p => "|" + SummonPowerUp.NameOf(p.Type))).ToLowerInvariant();
+    static string TypesOf(ImmutableArray<IPinDefinitionSymbol> pins)
+    {
+        var types = "";
+        foreach (var pin in pins.Where(Spot.IsShown))
+        {
+            var name = SummonPowerUp.NameOf(pin.Type);
+            var only = WithoutContent(name);
+            TypeNames.TryAdd(only.ToLowerInvariant(), only);
+            types += "|" + name;
+        }
+        return types.ToLowerInvariant();
+    }
+
+    /// <summary>How the types are really written.</summary>
+    internal static readonly ConcurrentDictionary<string, string> TypeNames = new();
+    internal static string WithoutContent(string type) => type.IndexOf('<') is > 0 and var end ? type[..end] : type;
 
     public NodeEntry With(int variants) => new(this, variants);
 }
 
-/// <summary>Only what is in a library, in a category and those below it, or in both.</summary>
+enum FilterSort { Place, Takes, Gives, Star }
+
+/// <summary>Only what is in a library, in a category and those below it, or in both. Or what has a pin of a type, or a star.</summary>
 readonly record struct Filter(string Library, string Category)
 {
     public int Count { get; init; }
+    public FilterSort Sort { get; init; }
 
-    public bool IsLibrary => Category.Length == 0;
-    public string Name => IsLibrary ? Library : Category;
+    readonly string? _type, _key;
+    /// <summary>Without what is in it: Spread for a Spread&lt;Float32&gt;.</summary>
+    public string? Type
+    {
+        get => _type;
+        init => (_type, _key) = (value, value == null ? null : "|" + value.ToLowerInvariant());
+    }
 
-    public bool Has(NodeEntry entry) => (Library.Length == 0 || entry.Library == Library) && IsBelow(entry.Category);
-    public bool Contains(Filter other) => (Library.Length == 0 || other.Library == Library) && IsBelow(other.Category);
+    public static Filter ForType(bool isInput, string type) => new("", "") { Sort = isInput ? FilterSort.Takes : FilterSort.Gives, Type = type };
+    public static Filter Star => new("", "") { Sort = FilterSort.Star };
+
+    public bool IsPlace => Sort == FilterSort.Place;
+    public bool IsLibrary => IsPlace && Category.Length == 0;
+    public string Name => Sort switch { FilterSort.Takes => $"< {Type}", FilterSort.Gives => $"> {Type}", FilterSort.Star => "Favorites", _ => Category.Length == 0 ? Library : Category };
+    /// <summary>As part of a sentence.</summary>
+    public string What => Sort switch { FilterSort.Takes => $"what takes {Type}", FilterSort.Gives => $"what gives {Type}", FilterSort.Star => "your favorites", _ => Name };
+
+    /// <summary>Whether it has a star, only the <see cref="Shelf"/> knows.</summary>
+    public bool Has(NodeEntry entry) => Sort switch
+    {
+        FilterSort.Place => (Library.Length == 0 || entry.Library == Library) && IsBelow(entry.Category),
+        FilterSort.Takes => HasType(entry.Takes),
+        FilterSort.Gives => HasType(entry.Gives),
+        _ => true
+    };
+
+    bool HasType(string types)
+    {
+        for (var at = types.IndexOf(_key!, StringComparison.Ordinal); at >= 0; at = types.IndexOf(_key!, at + 1, StringComparison.Ordinal))
+            if (at + _key!.Length == types.Length || types[at + _key.Length] is '|' or '<') return true;
+        return false;
+    }
+
+    public bool Contains(Filter other) => IsPlace && other.IsPlace && (Library.Length == 0 || other.Library == Library) && IsBelow(other.Category);
 
     bool IsBelow(string category) => Category.Length == 0
         || category.StartsWith(Category, StringComparison.Ordinal) && (category.Length == Category.Length || category[Category.Length] == '.');
 
-    public bool Equals(Filter other) => Library == other.Library && Category == other.Category;
-    public override int GetHashCode() => HashCode.Combine(Library, Category);
+    public bool Equals(Filter other) => Sort == other.Sort && Library == other.Library && Category == other.Category && _key == other._key;
+    public override int GetHashCode() => HashCode.Combine(Sort, Library, Category, _key);
 }
 
 /// <summary>
@@ -134,6 +182,15 @@ sealed class NodeIndex
     /// <summary>All libraries and categories one can stay in. The large ones first.</summary>
     public IReadOnlyList<Filter> Filters => _filters ??= Entries.Where(e => !e.IsAside).SelectMany(e => Parents(e.Category).Select(c => new Filter("", c)).Prepend(new Filter(e.Library, "")))
         .GroupBy(f => f).OrderByDescending(g => g.Key.IsLibrary).ThenByDescending(g => g.Count()).Select(g => g.Key with { Count = g.Count() }).ToArray();
+
+    Filter[]? _taken, _given;
+    /// <summary>All types nodes take or give, the usual ones first. Only read when someone types &lt; or &gt;.</summary>
+    public IReadOnlyList<Filter> Types(bool isInput) => isInput ? _taken ??= ReadTypes(true) : _given ??= ReadTypes(false);
+
+    Filter[] ReadTypes(bool isInput) => Entries.Where(e => !e.IsAside)
+        .SelectMany(e => (isInput ? e.Takes : e.Gives).Split('|', StringSplitOptions.RemoveEmptyEntries).Select(NodeEntry.WithoutContent).Distinct())
+        .Where(t => t != "any").GroupBy(t => t).OrderByDescending(g => g.Count())
+        .Select(g => Filter.ForType(isInput, NodeEntry.TypeNames.GetValueOrDefault(g.Key, g.Key)) with { Count = g.Count() }).ToArray();
 
     int[]? _aspects;
     /// <summary>How many there are of each <see cref="Aspect"/>.</summary>

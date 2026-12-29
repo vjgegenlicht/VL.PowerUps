@@ -34,7 +34,9 @@ public sealed partial class SummonPowerUp
                 SwitchAspect(row.Aspect);
                 return;
             case RowKind.Filter:
-                Enter(row.Filter);
+                // Typed, it is a filter to keep. Without a text one only looks around.
+                if (_text.Length > 0) Keep(row.Filter);
+                else LookInto(row.Filter);
                 return;
             case RowKind.Library:
                 AddLibrary(row.Library!);
@@ -253,8 +255,8 @@ public sealed partial class SummonPowerUp
             return;
         }
         _text = "";
-        _shelf!.Enter(new Filter(library.Id, ""));
-        _shelf.Know([library.Id]);
+        _inside = new Filter(library.Id, "");
+        _shelf!.Know([library.Id]);
         if (_spot.In(solution) is { } spot) Go(spot, solution);
         surface.Invalidate();
     }

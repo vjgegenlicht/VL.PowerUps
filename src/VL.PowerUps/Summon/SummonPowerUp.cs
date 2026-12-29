@@ -92,8 +92,13 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
         _mouse = place;
         _text = "";
         _usage ??= new();
-        _shelf ??= new();
-        foreach (var label in _shelf.Labels.Where(_ => Options.StartsOver.Value == "all")) _shelf.Switch(label, false);
+        if (_shelf is not { IsCurrent: true }) _shelf = new();
+        if (Options.StartsOver.Value == "all")
+        {
+            if (_shelf.Bank > 0) _resting = _shelf.Bank;
+            _shelf.Rest();
+        }
+        ReadLabels();
         _learning = Habits.Get();
         _own = Path.GetFileNameWithoutExtension(patch.Document.FilePath ?? "");
         ReadLibraries(patch.Document);
@@ -158,8 +163,9 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
         if (_text.Length > 0) _last = _text;
         if (!surface.IsDisposed) surface.Invalidate();
         (_surface, _patch, _canvas, _handler, _search, _index, _reading, _spot, _isPressed, _isReady) = (null, null, null, null, null, null, null, Spot.Free, false, false);
-        _shelf?.Save();
-        _resting.Clear();
+        _shelf?.Close();
+        (_inside, _isRemoving) = (null, false);
+        _labels.Clear();
         _chosen.Clear();
         _areas.Clear();
         _hovered = null;

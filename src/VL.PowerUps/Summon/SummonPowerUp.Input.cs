@@ -126,6 +126,14 @@ public sealed partial class SummonPowerUp
     {
         var keys = KeyOf(m);
         var isRepeated = (m.LParam & (1 << 30)) != 0;
+        if (_isRemoving && !isRepeated && (keys & Keys.KeyCode) is not (Keys.ShiftKey or Keys.ControlKey or Keys.Menu))
+        {
+            (_isRemoving, _message) = (false, null);
+            _surface!.Invalidate();
+            var which = (keys & Keys.KeyCode) - Keys.D1;
+            if (which >= 0 && which < _labels.Count) RemoveLabel(_labels[which]);
+            if (which is >= 0 and < 9 || keys == Keys.Escape) return true;
+        }
         if (OpenKey.Is(keys) && (keys & Keys.KeyCode) != Keys.Tab)
         {
             if (!isRepeated) Close();
@@ -158,8 +166,8 @@ public sealed partial class SummonPowerUp
             case Keys.Tab:
                 if (isRepeated) return true; // still held from opening it
                 if (_current < _rows.Count && _rows[_current] is { Thing.CanBeSpread: true }) SwitchSpread();
-                else if (_current < _rows.Count && _rows[_current].Kind == RowKind.Filter) Enter(_rows[_current].Filter);
-                else if (_text.Length > 0 && _rows.FindIndex(r => r.Kind == RowKind.Filter) is var filter and >= 0) Enter(_rows[filter].Filter);
+                else if (_current < _rows.Count && _rows[_current].Kind == RowKind.Filter) Keep(_rows[_current].Filter);
+                else if (_text.Length > 0 && _rows.FindIndex(r => r.Kind == RowKind.Filter) is var filter and >= 0) Keep(_rows[filter].Filter);
                 else if (_text.Length == 0) Close();
                 return true;
             case Keys.Back:

@@ -211,7 +211,7 @@ public sealed partial class SummonPowerUp
         _areas.Clear();
         var width = Math.Min(Width, size.Width - 2 * Edge);
         var info = InfoFor(size);
-        _head = FieldHeight + (_labels.Count > 0 ? ShelfHeight : 0) + KindsHeight + (_hasFilters ? FilterHeight : 0) + 3;
+        _head = FieldHeight + (HasShelf ? ShelfHeight : 0) + KindsHeight + (_hasFilters ? FilterHeight : 0) + 3;
         _visible = Math.Clamp(Shown, 1, Fitting(size));
         if (_current < _first) _first = _current;
         if (_current >= _first + _visible) _first = _current - _visible + 1;
@@ -225,9 +225,9 @@ public sealed partial class SummonPowerUp
 
         DrawField(painter);
         var y = _box.Top + FieldHeight;
-        if (_labels.Count > 0)
+        if (HasShelf)
         {
-            DrawLabels(painter, y);
+            DrawShelf(painter, y);
             y += ShelfHeight;
         }
         DrawKinds(canvas, painter, y);
@@ -255,12 +255,12 @@ public sealed partial class SummonPowerUp
     }
 
     /// <summary>A name in a pill. It is filled if it is on.</summary>
-    static SKRect Pill(Painter painter, string name, float x, float y, float height, float max, bool isOn, float size = 11, bool isBold = true, float right = 0)
+    static SKRect Pill(Painter painter, string name, float x, float y, float height, float max, bool isOn, float size = 11, bool isBold = true, float right = 0, bool isPale = false)
     {
         var pill = SKRect.Create(x, y, Math.Min(painter.Measure(name, size, isBold) + 16 + right, max), height);
         painter.Fill(pill, isOn ? EditorTheme.Match : painter.Color.WithAlpha(16), height / 2);
         if (!isOn) painter.Frame(pill, painter.Color.WithAlpha(55), height / 2);
-        painter.Text(name, pill.Left + 8, pill.MidY + size * 0.36f, pill.Width - 14 - right, size, isBold, (byte)(isOn ? 255 : 170), isOn ? SKColors.Black : null, fromStart: true);
+        painter.Text(name, pill.Left + 8, pill.MidY + size * 0.36f, pill.Width - 14 - right, size, isBold, (byte)(isOn ? 255 : isPale ? 80 : 170), isOn ? SKColors.Black : null, fromStart: true);
         return pill;
     }
 
@@ -282,27 +282,51 @@ public sealed partial class SummonPowerUp
         var space = _box.Right - 12 - rightWidth - x - 8;
         if (space > 0) painter.Text(right, _box.Right - 12 - rightWidth, line - 1, rightWidth + 2, 10.5f, alpha: 140, color: _chosen.Count > 0 && _message == null ? EditorTheme.Match : null);
         if (_text.Length > 0 || _message != null) return;
-        var hint = _kind == NodeKind.New ? "What should it be?" : _kind == NodeKind.Starred ? "Search your favorites" : Inside is { } label ? $"Search {ShortName(label.Filter)}" : _filters.Count > 1 ? "Search all that is on" : _spot.Kind == SpotKind.Instead ? "Another node" : "Node, value or library";
+        var hint = _kind == NodeKind.New ? "What should it be?" : _kind == NodeKind.Starred ? "Search your favorites" : Inside is { } inside ? $"Search {ShortName(inside)}" : _filters.Count > 0 ? _shelf!.Bank > 0 ? $"Search bank {_shelf.Bank}" : "Search all that is on" : _spot.Kind == SpotKind.Instead ? "Another node" : "Node, value or library";
         painter.Text(hint, x + 5, line, space - 5, 14, alpha: 85);
     }
 
     /// <summary>VL.Fuse and then the folder in it. The way in between is in the list.</summary>
     static string ShortName(Filter filter)
     {
+        if (!filter.IsPlace) return filter.Name;
         var last = filter.Category[(filter.Category.LastIndexOf('.') + 1)..];
         return filter.IsLibrary ? filter.Library : filter.Library.Length == 0 ? last : $"{filter.Library} \u203a {last}";
     }
 
-    /// <summary>The places one was in. A click switches one on or off.</summary>
-    void DrawLabels(Painter painter, float y)
+    /// <summary>The banks, then what is in the one that is on. A click switches a label on or off.</summary>
+    void DrawShelf(Painter painter, float y)
     {
-        const float Gap = 5, Close = 12;
-        var isNumbered = (Control.ModifierKeys & Keys.Alt) != 0;
+        const float Gap = 5, Close = 12, Size = 19;
+        var shelf = _shelf!;
         var x = _box.Left + 12;
+        for (var bank = 1; bank <= Shelf.Banks; bank++)
+        {
+            var (number, key) = (bank, $"bank{bank}");
+            var button = SKRect.Create(x, y + 2, Size, Size);
+            var labels = shelf.LabelsOf(bank);
+            var isOn = shelf.Bank == bank;
+            if (isOn) painter.Fill(button, EditorTheme.Match, 4);
+            else if (labels.Count > 0 || _hovered == key) painter.Fill(button, painter.Color.WithAlpha((byte)(_hovered == key ? 45 : 22)), 4);
+            var name = $"{bank}";
+            painter.Text(name, button.MidX - painter.Measure(name, 11, true) / 2, button.MidY + 4, Size, 11, true, (byte)(isOn ? 255 : labels.Count > 0 ? 200 : 75), isOn ? SKColors.Black : null);
+            var what = labels.Count > 0 ? string.Join(", ", labels.Select(l => ShortName(l.Filter))) : "empty. What you add while it is on stays in it";
+            _areas.Add(new(button, isOn ? $"Click for all nodes. Alt+{bank}" : $"Bank {bank}: {what}. Alt+{bank}", () => SwitchBank(number), key));
+            x += Size + 3;
+        }
+        x += 7;
+
+        var isNumbered = _isRemoving || (Control.ModifierKeys & (Keys.Alt | Keys.Shift)) == (Keys.Alt | Keys.Shift);
         var names = _labels.Select((l, i) => (isNumbered ? $"{i + 1}  " : "") + ShortName(l.Filter)).ToList();
+        if (_inside is { } looked) names.Add("\u203a " + ShortName(looked));
+        if (names.Count == 0)
+        {
+            painter.Text(shelf.Bank == 0 ? "All nodes" : "Empty: type a library, a category or >type, then Tab", x, y + 15.5f, _box.Right - x - 12, 10.5f, alpha: 120);
+            return;
+        }
         // Short ones keep their size, the long ones share the rest
         var widths = names.ConvertAll(n => painter.Measure(n, 11, true) + 16 + Close);
-        var space = _box.Width - 24 - Gap * (names.Count - 1);
+        var space = _box.Right - 12 - x - Gap * (names.Count - 1);
         var max = space;
         foreach (var (width, i) in widths.Order().Select((w, i) => (w, i)))
         {
@@ -311,15 +335,26 @@ public sealed partial class SummonPowerUp
             space -= width;
             max = float.MaxValue;
         }
-        for (var i = 0; i < _labels.Count; i++)
+        for (var i = 0; i < names.Count; i++)
         {
+            if (i == _labels.Count)
+            {
+                // Where one only looks around. It isn't in the bank, but the plus puts it there.
+                var folder = Pill(painter, names[i], x, y + 2, ShelfHeight - 8, max, false, right: Close);
+                painter.Frame(folder, EditorTheme.Match, folder.Height / 2);
+                painter.Text("+", folder.Right - Close - 2, folder.MidY + 4.5f, 12, 13, true, (byte)(_hovered == "keep" ? 255 : 150));
+                _areas.Add(new(folder, $"You are looking into {_inside!.Value.Name}. Click or Alt+F keeps it as a filter.", KeepInside, "keep"));
+                return;
+            }
             var label = _labels[i];
-            var pill = Pill(painter, names[i], x, y + 2, ShelfHeight - 8, max, label.IsOn, right: Close);
+            var isHere = IsHere(label);
+            var isOn = label.IsOn && isHere && (_inside == null || !label.Filter.IsPlace);
+            var pill = Pill(painter, names[i], x, y + 2, ShelfHeight - 8, max, isOn, right: Close, isPale: !isHere);
             var close = SKRect.Create(pill.Right - Close - 5, pill.Top, Close + 5, pill.Height);
             var key = $"label{i}";
-            painter.Text("\u00d7", close.Left + 4, pill.MidY + 4.5f, 12, 13, true, (byte)(_hovered == key + "x" ? 255 : 90), label.IsOn ? SKColors.Black : null);
-            _areas.Add(new(close, $"Removes the label. Alt+Shift+{i + 1}", () => RemoveLabel(label), key + "x"));
-            _areas.Add(new(pill, $"{(label.IsOn ? "Click to look everywhere again" : "Click to look only in here")}. Alt+{i + 1}. {label.Filter.Name}", () => SwitchLabel(label), key));
+            painter.Text("\u00d7", close.Left + 4, pill.MidY + 4.5f, 12, 13, true, (byte)(_hovered == key + "x" ? 255 : 90), isOn ? SKColors.Black : null);
+            _areas.Add(new(close, "Removes it from the bank. Alt+X, and Alt+Z undoes it", () => RemoveLabel(label), key + "x"));
+            _areas.Add(new(pill, !isHere ? $"{label.Filter.Name}: this document has none of it, so it doesn't count here." : $"{label.Filter.Name}: click to {(label.IsOn ? "leave it out" : "look in there too")}. Alt+Shift+{i + 1}", () => SwitchLabel(label), key));
             x = pill.Right + Gap;
         }
     }
@@ -432,7 +467,7 @@ public sealed partial class SummonPowerUp
         var pale = painter.Color.WithAlpha(150);
         var (icon, isFilled) = row.Kind switch
         {
-            RowKind.Filter => (row.Filter.IsLibrary ? s_library : s_folder, false),
+            RowKind.Filter => row.Filter.Sort switch { FilterSort.Star => (s_star, true), FilterSort.Place => (row.Filter.IsLibrary ? s_library : s_folder, false), _ => (s_funnel, false) },
             RowKind.Library => (row.Library!.IsInstalled ? s_plus : s_cloud, false),
             RowKind.All => (s_plus, false),
             RowKind.Up => (s_back, false),
@@ -454,7 +489,7 @@ public sealed partial class SummonPowerUp
         {
             case RowKind.Filter:
                 var isStep = _text.Length == 0;
-                x += painter.Text(isStep ? row.Note ?? row.Filter.Name : $"Only {row.Filter.Name}", x, line, area.Width - 150, 12.5f, isStep) + 8;
+                x += painter.Text(isStep ? row.Note ?? row.Filter.Name : $"Only {row.Filter.What}", x, line, area.Width - 150, 12.5f, isStep) + 8;
                 if (row.Filter.IsLibrary && _shelf!.IsNew(row.Filter.Library)) x += New(x);
                 if (row.Filter.IsLibrary && row.Filter.Library == _own) painter.Text("this document", x, line, right - x - 60, 10.5f, alpha: 150);
                 var end = isStep ? $"{row.Filter.Count:N0}" : $"{row.Filter.Count:N0} nodes, Tab";
@@ -491,7 +526,7 @@ public sealed partial class SummonPowerUp
         }
         right -= 19;
         // Which library, unless that's clear
-        if (Inside is not { Library.Length: > 0 } label || !label.Filter.Has(entry))
+        if (Inside is not { Library.Length: > 0 } inside || !inside.Has(entry))
         {
             var library = entry.Library.StartsWith("VL.", StringComparison.Ordinal) ? entry.Library[3..] : entry.Library;
             right -= painter.Text(library, right - Math.Min(90, painter.Measure(library, 10)), line, 90, 10, alpha: 110) + 10;
@@ -591,8 +626,8 @@ public sealed partial class SummonPowerUp
             second = library.IsInstalled ? "It is installed. Enter adds it to this document." : _asked == library.Id ? "Press Enter again to download it from nuget.org and add it to this document." : "It isn't installed. vvvv can get it from nuget.org.";
             keys = library.IsInstalled ? "Enter  adds it" : "Enter  asks first";
         }
-        else if (row.Kind == RowKind.Filter && Inside is { } label && label.Filter.Contains(row.Filter)) (first, second) = ($"Goes into {row.Filter.Name}.", "The label goes along, so next time you start in there.");
-        else if (row.Kind == RowKind.Filter) (first, second) = ($"Looks only in {row.Filter.Name}, and leaves a label for it above.", "The label stays when you close this. Click it to switch it on and off.");
+        else if (row.Kind == RowKind.Filter && _text.Length == 0) (first, second, keys) = ($"Looks into {row.Filter.Name}.", "Tab keeps it as a filter instead, then you start in there the next time.", "Enter  looks into it      Tab  keeps it      Backspace  back");
+        else if (row.Kind == RowKind.Filter) (first, second, keys) = ($"Lists only {row.Filter.What}, and keeps that as a filter.", _shelf!.Bank > 0 ? $"It stays in bank {_shelf.Bank}, also when you close this." : _shelf.HasEmpty ? "It goes into the first empty bank, and stays there when you close this." : "All banks are in use, so it is only for now. Alt+1 to 4 opens one first.", "Tab  or  Enter  keeps it");
         else if (row.Kind == RowKind.All) (first, second, keys) = ("One block for each category. One undo takes them back.", "They run as soon as they are placed.", "Enter  places them");
         else if (row.Kind == RowKind.Aspect) (first, second, keys) = ("vvvv hides them too at first. Ctrl+F shows this filter.", "", "Enter  lists them");
         else if (row.Kind == RowKind.Up) (first, keys) = ("One step out of here.", "Backspace  does the same");

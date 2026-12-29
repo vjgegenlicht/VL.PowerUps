@@ -5,49 +5,97 @@ namespace VL.PowerUps.Summon;
 public sealed partial class SummonPowerUp
 {
     Shelf? _shelf;
-    readonly List<Filter> _filters = new(); // of the labels that are on. Several of them add up.
-    readonly List<Shelf.Label> _labels = new(); // those with nodes in this document
-    readonly List<Shelf.Label> _resting = new(); // were on, until Alt+0 switched them off
+    readonly List<Filter> _filters = new(); // those that count right now: on, and with nodes in this document
+    readonly List<Shelf.Label> _labels = new(); // all of the bank that is on
+    Filter? _inside; // a folder one only looks into. The bank stays as it is, and starts at its labels the next time.
+    int _resting; // the bank that was on, until Alt+0 switched it off
+    bool _isRemoving; // the next digit says which label goes
 
     /// <summary>The one folder one is in. Null if there are several, or none.</summary>
-    Shelf.Label? Inside => _filters.Count == 1 ? _labels.Find(l => l.IsOn) : null;
+    Filter? Inside => _inside ?? (_filters.Where(f => f.IsPlace).Take(2).ToList() is [var only] ? only : null);
+
+    /// <summary>The line with the banks. Whoever has none doesn't see it.</summary>
+    bool HasShelf => _shelf != null && _patch is { IsDataflow: true } && (_inside != null || _shelf.Bank > 0 || _shelf.IsUsed);
 
     void ReadLabels()
     {
         _labels.Clear();
         _filters.Clear();
-        if (_index == null || _shelf == null) return;
-        _labels.AddRange(_shelf.Labels.Where(l => l.CountIn(_index) > 0));
-        _filters.AddRange(_labels.Where(l => l.IsOn).Select(l => l.Filter));
+        if (_shelf == null) return;
+        _labels.AddRange(_shelf.Labels);
+        if (_index == null) return;
+        _filters.AddRange(_labels.Where(l => l.IsOn && IsHere(l)).Select(l => l.Filter));
+        if (_inside is not { } inside) return;
+        if (_filters.Where(f => f.IsPlace).ToList() is [var only] && only == inside || !_index.Entries.Any(inside.Has))
+        {
+            _inside = null;
+            return;
+        }
+        _filters.RemoveAll(f => f.IsPlace);
+        _filters.Insert(0, inside);
     }
 
-    void Enter(Filter filter)
+    /// <summary>Whether this document has nodes for it. If not it doesn't count, so that a bank with a missing library still shows the rest.</summary>
+    bool IsHere(Shelf.Label label) => _index == null || (label.Filter.Sort == FilterSort.Star ? _shelf!.Stars.Any(s => _index.Find(s) != null) : label.CountIn(_index) > 0);
+
+    /// <summary>Only for now. Nothing is kept.</summary>
+    void LookInto(Filter filter)
     {
-        _shelf!.Enter(filter);
-        if (filter.Library.Length > 0) _shelf.Know([filter.Library]);
-        _text = "";
+        if (!filter.IsPlace)
+        {
+            Keep(filter);
+            return;
+        }
+        _inside = filter with { Count = 0 };
+        if (filter.Library.Length > 0) _shelf!.Know([filter.Library]);
+        LabelsChanged(keepsText: false);
+    }
+
+    /// <summary>Puts it into the bank, where it stays.</summary>
+    void Keep(Filter filter)
+    {
+        if (_shelf == null) return;
+        var message = _shelf.Add(filter with { Count = 0 });
+        if (filter.IsPlace)
+        {
+            _inside = null;
+            if (filter.Library.Length > 0) _shelf.Know([filter.Library]);
+        }
+        // What was typed is the filter now. For a type, the other words stay: "blur >texture"
+        _text = filter.Sort is FilterSort.Takes or FilterSort.Gives ? _search?.Words ?? "" : "";
         LabelsChanged();
-        // Maybe there is none of that kind in it
-        if (_kind != NodeKind.All && _found.Count == 0) Show(NodeKind.All);
+        _message = message;
     }
 
-    void SwitchLabel(Shelf.Label label)
+    /// <summary>The folder one looks into becomes a label.</summary>
+    void KeepInside()
     {
-        _shelf!.Switch(label, !label.IsOn);
+        if (_inside is { } inside) Keep(inside);
+    }
+
+    /// <summary>The same one again: all nodes.</summary>
+    void SwitchBank(int bank)
+    {
+        if (_shelf == null) return;
+        if (_shelf.Bank == bank) bank = 0;
+        if (_shelf.Bank > 0) _resting = _shelf.Bank;
+        _inside = null;
+        _shelf.Bank = bank;
         LabelsChanged();
     }
 
     /// <summary>All nodes, or back to where one was.</summary>
     void SwitchLabels()
     {
-        if (_filters.Count > 0)
-        {
-            _resting.Clear();
-            _resting.AddRange(_labels.Where(l => l.IsOn));
-        }
-        var isOn = _filters.Count == 0;
-        if (isOn && !_resting.Exists(_labels.Contains) && _labels.MaxBy(l => l.Last) is { } last) _resting.Add(last);
-        foreach (var label in _resting.Intersect(_labels)) _shelf!.Switch(label, isOn);
+        if (_shelf == null) return;
+        if (_shelf.Bank > 0 || _inside != null || _labels.Count > 0) SwitchBank(_shelf.Bank); // to none
+        else if (_resting > 0 || _shelf.FirstUsed > 0) SwitchBank(_resting > 0 ? _resting : _shelf.FirstUsed);
+    }
+
+    void SwitchLabel(Shelf.Label label)
+    {
+        _inside = null;
+        _shelf!.Switch(label);
         LabelsChanged();
     }
 
@@ -55,24 +103,51 @@ public sealed partial class SummonPowerUp
     {
         _shelf!.Remove(label);
         LabelsChanged();
+        _message = "removed, Alt+Z undoes it";
     }
 
-    void LabelsChanged()
+    /// <summary>With several of them, a digit has to follow.</summary>
+    void AskWhichToRemove()
+    {
+        if (_labels.Count == 1) RemoveLabel(_labels[0]);
+        if (_labels.Count < 2) return;
+        _isRemoving = true;
+        _message = $"remove which one? 1\u2013{_labels.Count}";
+        _surface?.Invalidate();
+    }
+
+    void UndoLabels()
+    {
+        if (_shelf?.Undo() != true) return;
+        _inside = null;
+        LabelsChanged();
+    }
+
+    void LabelsChanged(bool keepsText = true)
     {
         ReadLabels();
-        SetText(_text);
+        SetText(keepsText ? _text : "");
+        // Maybe there is none of that kind in it
+        if (_kind is not (NodeKind.All or NodeKind.New) && _text.Length == 0 && _filters.Count > 0 && _found.Count == 0) Show(NodeKind.All);
     }
 
-    /// <summary>One step back: out of the folder, out of the library, then away from the link or node.</summary>
+    /// <summary>One step out of the folder. Null: back to all that is in the bank.</summary>
+    Filter? Above(Filter inside)
+    {
+        if (_search?.Up(inside) is not { } up || up.Name.Length == 0) return null;
+        var places = _labels.Where(l => l.IsOn && l.Filter.IsPlace && IsHere(l)).Select(l => l.Filter).ToList();
+        return places.Count > 0 && !places.Exists(p => p != up && p.Contains(up)) ? null : up;
+    }
+
+    /// <summary>One step back: out of the folder, out of the bank, then away from the link or node.</summary>
     void GoBack()
     {
-        if (Inside is { } label)
+        if (_inside is { } inside)
         {
-            if (_search?.Up(label.Filter) is { } up) _shelf!.MoveTo(label, up);
-            else _shelf!.Switch(label, false);
+            _inside = Above(inside);
             LabelsChanged();
         }
-        else if (_filters.Count > 0) SwitchLabels();
+        else if (_shelf is { Bank: > 0 } || _labels.Count > 0) SwitchLabels();
         else Leave();
     }
 
@@ -89,12 +164,13 @@ public sealed partial class SummonPowerUp
     {
         if (entry == null || _shelf == null) return;
         _shelf.SwitchStar(entry.Id);
-        if (_kind != NodeKind.Starred)
+        if (_kind != NodeKind.Starred && !_labels.Exists(l => l.Filter.Sort == FilterSort.Star))
         {
             _surface?.Invalidate();
             return;
         }
         var current = _current;
+        ReadLabels();
         Refresh();
         Select(current);
     }
