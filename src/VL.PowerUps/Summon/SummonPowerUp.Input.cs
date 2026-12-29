@@ -207,6 +207,11 @@ public sealed partial class SummonPowerUp
             }
             return true;
         }
+        if (((int)m.LParam >> 16 & 0xFF) == BesideOne && (keys & ~Keys.KeyCode) == Keys.Alt)
+        {
+            if (!isRepeated) SwitchLabels();
+            return true;
+        }
         if (PressWithAlt(keys, isRepeated)) return true;
         if (!IsText(m)) return (keys & (Keys.Control | Keys.Alt)) == 0; // Ctrl+S and the like still work
         Translate(m);

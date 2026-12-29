@@ -311,7 +311,7 @@ public sealed partial class SummonPowerUp
             var name = $"{bank}";
             painter.Text(name, button.MidX - painter.Measure(name, 11, true) / 2, button.MidY + 4, Size, 11, true, (byte)(isOn ? 255 : labels.Count > 0 ? 200 : 75), isOn ? SKColors.Black : null);
             var what = labels.Count > 0 ? string.Join(", ", labels.Select(l => ShortName(l.Filter))) : "empty. What you add while it is on stays in it";
-            _areas.Add(new(button, isOn ? $"Click for all nodes. Alt+{bank}" : $"Bank {bank}: {what}. Alt+{bank}", () => SwitchBank(number), key));
+            _areas.Add(new(button, isOn ? $"Click for all nodes. Alt+{NameOfBesideOne()}, or Alt+{bank}" : $"Bank {bank}: {what}. Alt+{bank}", () => SwitchBank(number), key));
             x += Size + 3;
         }
         x += 7;

@@ -175,10 +175,21 @@ public sealed partial class SummonPowerUp
 
     Keys _swallowed; // it closed this, and is still held. What it repeats must not reach vvvv.
 
+    const int BesideOne = 0x29; // the key left of the 1, wherever it is called ^ or ` or something else
+
+    static string NameOfBesideOne()
+    {
+        var letter = (char)(MapVirtualKey(MapVirtualKey(BesideOne, 1), 2) & 0x7FFF); // the highest bit: it waits for a second letter
+        return letter > ' ' ? letter.ToString() : "0";
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "MapVirtualKeyW")]
+    static extern uint MapVirtualKey(uint code, uint kind);
+
     static readonly (string Key, string What)[] s_withCtrl =
         [("1\u20139", "takes that line"), ("Space", "chooses several"), ("A", "chooses all"), ("D", "star"), ("F", "more filters"), ("F2 F3 F4", "advanced, ..."), ("\u2191 \u2193", "next section"), ("Backspace", "empties"), ("Enter", "vvvv's browser")];
     static readonly (string Key, string What)[] s_withAlt =
-        [("W S", "up, down"), ("A D", "kind of node"), ("E  Shift+E", "takes it, goes on"), ("Q  C", "back, other place"), ("1\u20134  0", "bank, all nodes"), ("Shift+1\u20136", "label on, off"),
+        [("W S", "up, down"), ("A D", "kind of node"), ("E  Shift+E", "takes it, goes on"), ("Q  C", "back, other place"), ($"1\u20134  {NameOfBesideOne()}", "bank, all nodes"), ("Shift+1\u20136", "label on, off"),
          ("X  Z", "label away, undo"), ("F", "keeps this folder"), ("R", "last text")];
 
     /// <summary>What one can press with the key that is held. Null if it is none of the two.</summary>
