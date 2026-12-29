@@ -52,22 +52,23 @@ public sealed partial class SummonPowerUp
                 return;
             }
             Maker.Made made;
+            var place = PlaceOf(row);
             INodeDefinitionSymbol? definition = null;
             var name = "";
             if (row.Thing is { Kind: ThingKind.NewNode } own)
             {
                 // Needs a compiled definition first, vvvv knows how
                 Finish(surface);
-                ActivePatch.NewNode(canvas, _place, own.Text ?? "Node");
+                ActivePatch.NewNode(canvas, place, own.Text ?? "Node");
                 return;
             }
-            if (row.Thing is { } thing) (made, name) = (Maker.Thing(thing, spot, patch, canvas, _place, PlaceOf), thing.Label);
+            if (row.Thing is { } thing) (made, name) = (Maker.Thing(thing, spot, patch, canvas, place, PlaceOf), thing.Label);
             else
             {
                 var entry = row.Entry!;
                 if (Resolve(entry, patch) is not { } resolved) return;
                 (definition, name) = (resolved.Definition, entry.Name);
-                made = Maker.Node(spot, patch, canvas, _place, resolved.Reference, resolved.Definition, entry.Kind == NodeKind.Region, PlaceOf);
+                made = Maker.Node(spot, patch, canvas, place, resolved.Reference, resolved.Definition, entry.Kind == NodeKind.Region, PlaceOf);
                 _usage!.Add(entry.Id);
                 _shelf!.Know([entry.Library]);
             }
@@ -90,7 +91,7 @@ public sealed partial class SummonPowerUp
             made.Solution.MakeCurrent();
             if (goesOn && _surface != null)
             {
-                _place.Y += Math.Clamp(height, 20, 200) + 40;
+                _place.Y = place.Y + Math.Clamp(height, 20, 200) + 40;
                 (_last, _text) = (_text, "");
                 if (ActivePatch.Current is { } active)
                 {

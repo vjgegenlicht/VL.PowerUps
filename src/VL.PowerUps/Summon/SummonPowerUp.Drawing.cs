@@ -35,8 +35,9 @@ public sealed partial class SummonPowerUp
             var dpi = surface.DeviceDpi / 96f;
             canvas.SetMatrix(SKMatrix.CreateScale(dpi, dpi));
             using var painter = new Painter(canvas);
-            var ghost = DrawGhost(canvas, painter, active);
-            Draw(canvas, painter, new SKSize(surface.ClientSize.Width / dpi, surface.ClientSize.Height / dpi), ghost);
+            var size = new SKSize(surface.ClientSize.Width / dpi, surface.ClientSize.Height / dpi);
+            DrawGhost(canvas, painter, active, size);
+            Draw(canvas, painter, size);
         }
         catch (Exception e)
         {
@@ -50,38 +51,82 @@ public sealed partial class SummonPowerUp
 
     // ---- What the patch will look like
 
-    /// <summary>Returns the area it needs, in the pixels of the window, so that the list doesn't cover it.</summary>
-    SKRect DrawGhost(SKCanvas canvas, Painter painter, ActivePatch active)
+    const float NodeHeight = 19, NodeOffset = -9; // vvvv puts the middle of the first pin at the place
+
+    /// <summary>A normal node at this place, or the one that gets replaced. The list keeps to it, so that nothing moves while typing.</summary>
+    SKRect ReferenceArea(Func<PointF, SKPoint> on, float zoom)
+    {
+        if (_spot.Node is IPositionAndSizeable { } old)
+        {
+            var corner = on(old.Position);
+            return SKRect.Create(corner.X, corner.Y, old.Bounds.Size.Width * zoom, Math.Max(NodeHeight, old.Bounds.Size.Height) * zoom);
+        }
+        var at = on(_place);
+        return SKRect.Create(at.X - 3 * zoom, at.Y + NodeOffset * zoom, 60 * zoom, NodeHeight * zoom);
+    }
+
+    /// <summary>An IO box, a pad and a comment have a dot in front.</summary>
+    static bool HasDot(in Row row) => row.Thing is { Kind: ThingKind.Box or ThingKind.Pad or ThingKind.Comment };
+
+    /// <summary>Where the top is, seen from its place, and how high it is.</summary>
+    static (float Offset, float Height) ShapeOf(in Row row)
+    {
+        if (row.Entry?.Kind == NodeKind.Region) return (0, 60);
+        return HasDot(row) ? (-8, NodeHeight - 1) : row.Thing != null ? (0, NodeHeight) : (NodeOffset, NodeHeight);
+    }
+
+    /// <summary>A region before a node: vvvv puts its bottom at the place.</summary>
+    bool IsHanging(in Row row) => row.Entry?.Kind == NodeKind.Region && _spot.Kind == SpotKind.Before;
+
+    /// <summary>Where it goes. What is higher than a node goes up, so that its bottom is where that of a node would be.</summary>
+    PointF PlaceOf(in Row row)
+    {
+        const float Bottom = NodeOffset + NodeHeight, Below = 20;
+        if (_spot.Kind == SpotKind.Instead) return _place;
+        if (IsHanging(row)) return new(_place.X, _place.Y + Bottom);
+        var (offset, height) = ShapeOf(row);
+        var rise = offset + height - Bottom;
+        if (_isAbove || rise <= 0 || ActivePatch.Current is not { } active) return _place;
+        var place = new PointF(_place.X, _place.Y - rise);
+        // Not over the node the link comes from
+        if (_spot.Source is { } source)
+            foreach (var hub in active.Connectables)
+                if (hub.DataHub.Identity == source.Identity) place.Y = Math.Min(_place.Y, Math.Max(place.Y, hub.Center.Y + Below));
+        return ActivePatch.PatchAt(place)?.Identity == ActivePatch.PatchAt(_place)?.Identity ? place : _place;
+    }
+
+    void DrawGhost(SKCanvas canvas, Painter painter, ActivePatch active, SKSize size)
     {
         var zoom = active.View.ZoomFactor;
         var area = active.VisibleArea;
         SKPoint On(PointF place) => new((place.X - area.X) * zoom, (place.Y - area.Y) * zoom);
 
-        var at = On(_place);
         var row = _current < _rows.Count ? _rows[_current] : default;
         var definition = row.Entry?.Definition;
-        var isRegion = row.Entry?.Kind == NodeKind.Region;
-        var size = definition != null ? new SKSize(WidthOf(definition), isRegion ? 60 : 19) : row.Thing != null ? new SKSize(row.Thing.Kind == ThingKind.Frame ? 200 : 60, 19) : new SKSize(0, 19);
-        // vvvv puts the middle of the first pin there, and an IO box has its dot in front
-        if (isRegion || row.Thing is { Kind: not (ThingKind.Box or ThingKind.Pad or ThingKind.Comment) }) { }
-        else if (row.Thing != null) at.Offset(7 * zoom, -8 * zoom);
-        else at.Offset(-3 * zoom, -9 * zoom);
-        if (_spot.Node is IPositionAndSizeable { } old)
-        {
-            at = On(old.Position);
-            var bounds = old.Bounds.Size;
-            size = new SKSize(Math.Max(size.Width, bounds.Width), Math.Max(19, bounds.Height));
-        }
-        var ghost = SKRect.Create(at.X, at.Y, size.Width * zoom, size.Height * zoom);
-        var keep = ghost;
+        var node = ReferenceArea(On, zoom);
+        var keep = node;
         // Into a link: what comes after it stays visible as well
         if (_spot is { Kind: SpotKind.Between, Sink: Pin { ParentNode: IPositionAndSizeable next } })
         {
             var below = On(next.Position);
             var end = below.Y + next.Bounds.Size.Height * zoom;
-            if (end > ghost.Bottom && end - ghost.Bottom < 200) keep.Bottom = end;
+            if (end > node.Bottom && end - node.Bottom < 200) keep.Bottom = end;
         }
-        if (row.Entry == null && row.Thing == null) return keep;
+        Lay(size, keep);
+        if (row.Entry == null && row.Thing == null) return;
+
+        var width = definition != null ? WidthOf(definition) : row.Thing!.Kind == ThingKind.Frame ? 200 : 60;
+        var ghost = SKRect.Create(node.Left, node.Top, Math.Max(width * zoom, _spot.Node != null ? node.Width : 0), node.Height);
+        if (_spot.Node == null)
+        {
+            var (offset, height) = ShapeOf(row);
+            var at = On(PlaceOf(row));
+            if (row.Thing != null) ghost.Offset((HasDot(row) ? 7 : 0) * zoom + at.X - node.Left, 0);
+            else if (row.Entry!.Kind == NodeKind.Region) ghost.Offset(at.X - node.Left, 0);
+            // The bottom stays where it is, next to the list. What is higher grows away from it.
+            if (_isAbove) ghost.Bottom = ghost.Top + height * zoom;
+            else ghost.Top = IsHanging(row) ? ghost.Bottom - height * zoom : Math.Min(at.Y + offset * zoom, ghost.Bottom - 6 * zoom);
+        }
 
         painter.Fill(ghost, painter.Back.WithAlpha(235), 2);
         painter.Fill(ghost, EditorTheme.Match.WithAlpha(45), 2);
@@ -102,7 +147,7 @@ public sealed partial class SummonPowerUp
                 if (_spot.Source != null && hub.DataHub.Identity == _spot.Source.Identity) DrawLink(On(hub.Center), input);
                 if (_spot.Sink != null && hub.DataHub.Identity == _spot.Sink.Identity) DrawLink(output, On(hub.Center));
             }
-        return keep;
+        return;
 
         SKPoint DrawPins(ImmutableArray<IPinDefinitionSymbol> all, float top, string? linked)
         {
@@ -133,28 +178,46 @@ public sealed partial class SummonPowerUp
 
     // ---- The list
 
-    void Draw(SKCanvas canvas, Painter painter, SKSize size, SKRect ghost)
+    const float Edge = 4, BelowRows = 6;
+    SKPoint _corner;
+    bool _isAbove; // the list is above the place
+
+    float InfoFor(SKSize size) => size.Height > 300 ? InfoHeight : 0;
+    /// <summary>How many rows fit when everything above them is open.</summary>
+    int Fitting(SKSize size) => Math.Clamp((int)((size.Height - FullHead - InfoFor(size) - 12) / RowHeight), 1, MaxRows);
+    const float FullHead = FieldHeight + ShelfHeight + KindsHeight + FilterHeight + 3;
+
+    /// <summary>
+    /// Finds the upper left corner of the list: below the node, or above it if there is more space. It only depends on the place
+    /// and the window, never on what is in the list. So the field one types in stays where it is.
+    /// </summary>
+    void Lay(SKSize size, SKRect node)
     {
-        const float Distance = 14, Edge = 4, Below = 6;
+        const float Distance = 14, NodeSpace = 160;
+        var width = Math.Min(Width, size.Width - 2 * Edge);
+        var full = FullHead + Fitting(size) * RowHeight + InfoFor(size) + BelowRows;
+        _isAbove = node.Bottom + Distance + full > size.Height - Edge && node.Top - Distance - full >= Edge;
+        var top = _isAbove ? node.Top - Distance - full : node.Bottom + Distance;
+        _corner = new(Math.Clamp(node.Left - 12, Edge, Math.Max(Edge, size.Width - width - Edge)), Math.Clamp(top, Edge, Math.Max(Edge, size.Height - full - Edge)));
+        // In a small window it can be too high for both. Then beside the node, if there is space.
+        if (_corner.Y >= node.Bottom || _corner.Y + full <= node.Top) return;
+        var right = node.Left + Math.Max(node.Width, NodeSpace) + Distance;
+        if (right + width <= size.Width - Edge) _corner.X = right;
+        else if (node.Left - Distance - width >= Edge) _corner.X = node.Left - Distance - width;
+    }
+
+    void Draw(SKCanvas canvas, Painter painter, SKSize size)
+    {
         _areas.Clear();
         var width = Math.Min(Width, size.Width - 2 * Edge);
-        var info = size.Height > 300 ? InfoHeight : 0;
+        var info = InfoFor(size);
         _head = FieldHeight + (_labels.Count > 0 ? ShelfHeight : 0) + KindsHeight + (_hasFilters ? FilterHeight : 0) + 3;
-        _visible = Math.Clamp((int)((size.Height - _head - info - 12) / RowHeight), 1, Math.Max(1, Shown));
+        _visible = Math.Clamp(Shown, 1, Fitting(size));
         if (_current < _first) _first = _current;
         if (_current >= _first + _visible) _first = _current - _visible + 1;
         if (_first == 1 && _rows[0].Kind == RowKind.Title && _current < _visible) _first = 0;
-        var height = _head + _visible * RowHeight + info + Below;
-        // Below the ghost, or above it if there is more space. Always decided for a full list, so that it doesn't jump while typing.
-        var full = _head + MaxRows * RowHeight + info + Below;
-        var top = ghost.Bottom + Distance + full <= size.Height - Edge || ghost.Top - Distance - full < Edge ? ghost.Bottom + Distance : ghost.Top - Distance - height;
-        _box = SKRect.Create(Math.Clamp(ghost.Left - 12, Edge, Math.Max(Edge, size.Width - width - Edge)), Math.Clamp(top, Edge, Math.Max(Edge, size.Height - height - Edge)), width, height);
-        // In a small window it can be too high for both. Then beside the ghost, if there is space.
-        if (_box.Top < ghost.Bottom && _box.Bottom > ghost.Top)
-        {
-            if (ghost.Right + Distance + width <= size.Width - Edge) _box.Offset(ghost.Right + Distance - _box.Left, 0);
-            else if (ghost.Left - Distance - width >= Edge) _box.Offset(ghost.Left - Distance - _box.Right, 0);
-        }
+        var height = _head + _visible * RowHeight + info + BelowRows;
+        _box = SKRect.Create(_corner.X, _corner.Y, width, height);
         for (var i = 3; i > 0; i--) painter.Fill(SKRect.Create(_box.Left - i, _box.Top - i + 2, width + 2 * i, height + 2 * i), SKColors.Black.WithAlpha(18), 9 + i);
         // A bit lighter than the patch, so that it lies above it
         painter.Fill(_box, Painter.Mix(painter.Back, SKColors.White, painter.Back.Red > 127 ? 0.5f : 0.06f), 9);

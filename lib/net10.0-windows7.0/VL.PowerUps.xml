@@ -3146,8 +3146,29 @@
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.Area.#ctor(SkiaSharp.SKRect,System.String,System.Action,System.String)">
             <summary>Something to click, and what it says when the mouse is on it.</summary>
         </member>
-        <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawGhost(SkiaSharp.SKCanvas,VL.PowerUps.Core.Painter,VL.PowerUps.Core.ActivePatch)">
-            <summary>Returns the area it needs, in the pixels of the window, so that the list doesn't cover it.</summary>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.ReferenceArea(System.Func{System.Drawing.PointF,SkiaSharp.SKPoint},System.Single)">
+            <summary>A normal node at this place, or the one that gets replaced. The list keeps to it, so that nothing moves while typing.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.HasDot(VL.PowerUps.Summon.SummonPowerUp.Row@)">
+            <summary>An IO box, a pad and a comment have a dot in front.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.ShapeOf(VL.PowerUps.Summon.SummonPowerUp.Row@)">
+            <summary>Where the top is, seen from its place, and how high it is.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.IsHanging(VL.PowerUps.Summon.SummonPowerUp.Row@)">
+            <summary>A region before a node: vvvv puts its bottom at the place.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.PlaceOf(VL.PowerUps.Summon.SummonPowerUp.Row@)">
+            <summary>Where it goes. What is higher than a node goes up, so that its bottom is where that of a node would be.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Fitting(SkiaSharp.SKSize)">
+            <summary>How many rows fit when everything above them is open.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Lay(SkiaSharp.SKSize,SkiaSharp.SKRect)">
+            <summary>
+            Finds the upper left corner of the list: below the node, or above it if there is more space. It only depends on the place
+            and the window, never on what is in the list. So the field one types in stays where it is.
+            </summary>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.Pill(VL.PowerUps.Core.Painter,System.String,System.Single,System.Single,System.Single,System.Single,System.Boolean,System.Single,System.Boolean,System.Single)">
             <summary>A name in a pill. It is filled if it is on.</summary>
