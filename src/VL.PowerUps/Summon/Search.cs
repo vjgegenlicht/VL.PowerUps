@@ -13,7 +13,8 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
 
     public NodeKind Kind { get; set; }
 
-    public List<NodeEntry> Find(string text)
+    /// <summary>The best one first.</summary>
+    public List<(NodeEntry Entry, float Score)> Find(string text)
     {
         text = text.Trim().ToLowerInvariant();
         if (text.Length == 0) return Browse();
@@ -25,15 +26,41 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
             var known = found.Select(f => f.Entry).ToHashSet();
             found.AddRange(Run(e => known.Contains(e) ? 0 : Match(e, text, words, true)));
         }
+        // A name that is typed completely is meant. Then a few letters somewhere else are only in the way.
+        if (found.Exists(f => f.Match >= 130)) found.RemoveAll(f => f.Match < 34);
         found.Sort((a, b) => b.Score != a.Score ? b.Score.CompareTo(a.Score)
             : a.Entry.Name.Length != b.Entry.Name.Length ? a.Entry.Name.Length.CompareTo(b.Entry.Name.Length)
             : string.CompareOrdinal(a.Entry.Name + a.Entry.Category, b.Entry.Name + b.Entry.Category));
-        return found.Select(f => f.Entry).ToList();
+        return found.ConvertAll(f => (f.Entry, f.Score));
     }
 
     /// <summary>Without a text: everything the filters leave, by category and name.</summary>
-    List<NodeEntry> Browse() => filters.Count == 0 ? [] : index.Entries.Where(e => e.Aside == null && IsIn(e))
-        .OrderBy(e => e.Category, StringComparer.Ordinal).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    List<(NodeEntry, float)> Browse() => filters.Count == 0 ? [] : index.Entries.Where(e => e.Aside == null && IsIn(e))
+        .OrderBy(e => e.Category, StringComparer.Ordinal).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase).Select(e => (e, 0f)).ToList();
+
+    /// <summary>One step into a category: the ones below it, and the nodes that are right there. Steps with only one way on are left out.</summary>
+    public static (List<Filter> Folders, List<NodeEntry> Own) Level(List<NodeEntry> entries, string category)
+    {
+        while (true)
+        {
+            var from = category.Length == 0 ? 0 : category.Length + 1;
+            var folders = entries.Where(e => e.Category.Length > category.Length).GroupBy(e => e.Category.IndexOf('.', from) is > 0 and var end ? e.Category[..end] : e.Category)
+                .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase).Select(g => new Filter(false, g.Key) { Count = g.Count() }).ToList();
+            var own = entries.Where(e => e.Category.Length == category.Length).ToList();
+            if (own.Count > 0 || folders.Count != 1) return (folders, own);
+            category = folders[0].Name;
+        }
+    }
+
+    /// <summary>What could take the place of a node: its versions, nodes with the same name elsewhere, then its category.</summary>
+    public IEnumerable<NodeEntry> Relatives(NodeName node)
+    {
+        var name = BaseOf(node.Name);
+        return index.Entries.Where(e => e.Id != node && (Kind == NodeKind.All ? e.Aside == null : e.Kind == Kind) && (e.Category == node.Category || BaseOf(e.Name) == name))
+            .OrderByDescending(e => (BaseOf(e.Name) == name ? 2 : 0) + (e.Category == node.Category ? 1 : 0)).ThenByDescending(Bonus);
+
+        static string BaseOf(string name) => name.IndexOf(" (", StringComparison.Ordinal) is > 0 and var end ? name[..end] : name;
+    }
 
     bool IsIn(NodeEntry entry)
     {

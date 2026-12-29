@@ -6,8 +6,8 @@ using VL.PowerUps.Combo;
 
 namespace VL.PowerUps.Summon;
 
-/// <summary>What a node is. A type is a class, record or interface, and the node one of its members.</summary>
-enum NodeKind { All, Process, Operation, Type, Region }
+/// <summary>What a node is. A type is a class, record or interface, and the node one of its members. New is everything that is no node, see <see cref="Thing"/>.</summary>
+enum NodeKind { All, Process, Operation, Type, Region, New }
 
 /// <summary>One node to choose. Its overloads are one entry.</summary>
 sealed class NodeEntry
@@ -71,7 +71,7 @@ sealed class NodeEntry
         Variants = 1;
         Kind = definition.ApplicationKinds.Any(k => k.IsAnyRegion()) ? NodeKind.Region
             : definition.ApplicationKinds.Any(k => k.IsAnyProcessApp()) ? NodeKind.Process
-            : definition.ContainingType?.Name.ToString() is { } type && !type.StartsWith('_') ? NodeKind.Type // _Operations_ is only where vvvv keeps loose ones
+            : definition.ContainingType?.Name.ToString() is { } type && !type.StartsWith('_') && !type.StartsWith("IAdaptive") ? NodeKind.Type // that's only where vvvv keeps loose ones, like +
             : NodeKind.Operation;
     }
 
@@ -161,6 +161,7 @@ sealed class NodeIndex
             {
                 if (symbol is not INodeDefinitionSymbol definition || symbol.Smell.IsHidden() || symbol.Smell.IsForeign()) continue;
                 if (definition.ApplicationKinds.IsDefaultOrEmpty || definition.ParentCategory.Category?.FullName is not { } category) continue;
+                if (category.EndsWith("AssemblyProcessedAttribute", StringComparison.Ordinal)) continue; // Stride's mark in each library, no node
                 entries.Add(new NodeEntry(definition, category, library));
             }
         return entries.ToArray();

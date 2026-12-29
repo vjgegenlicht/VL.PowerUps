@@ -143,6 +143,24 @@ public readonly partial record struct ActivePatch(Canvas Canvas, ICanvas View)
         View.Draw();
     }
 
+    /// <summary>Lets the user type a name for something new.</summary>
+    internal static void EditName(ElementId element)
+    {
+        if (CurrentView is { } view && s_elements?.GetValue(view) is System.Collections.IDictionary map && map.Contains(element) && map[element] is { } shown)
+            shown.GetType().GetMethod("EditLabel", [])?.Invoke(shown, null);
+    }
+
+    /// <summary>A new process definition, and one of it at that place.</summary>
+    internal static void NewNode(Canvas canvas, PointF place, string name)
+    {
+        const BindingFlags any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
+        var session = typeof(HDEForm).Assembly.GetType("VL.UI.Forms.SessionManager");
+        if (session?.GetProperty("Instance", any)?.GetValue(null) is not { } instance || session.GetProperty("EditorControl", any)?.GetValue(instance) is not { } editor) throw new InvalidOperationException("vvvv has no editor");
+        var add = editor.GetType().GetMethod("AddNewPatch", any) ?? throw new InvalidOperationException("This vvvv version can't");
+        var way = Enum.Parse(add.GetParameters()[3].ParameterType, "NewNode");
+        add.Invoke(editor, [canvas.Document, canvas, place, way, (NameAndVersion?)(NameAndVersion)name, null]);
+    }
+
     /// <summary>All pins, pads and so on that vvvv shows in this patch, where they are and what they belong to.</summary>
     public IEnumerable<IConnectable> Connectables =>
         CurrentView is { } view && s_elements?.GetValue(view) is System.Collections.IDictionary map ? map.Values.OfType<IConnectable>() : [];

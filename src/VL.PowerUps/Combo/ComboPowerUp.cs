@@ -227,7 +227,7 @@ public sealed class ComboPowerUp : IMessageFilter, IDisposable
         if (MinimapShortcuts.KeyOf(m, out var isDown) is { } keys)
         {
             var isRing = (keys & Keys.KeyCode) == (RingKey.Keys & Keys.KeyCode);
-            if (_surface == null) return isDown && RingKey.Is(keys) && Open();
+            if (_surface == null) return isDown && RingKey.Is(keys) && (Open() || (m.LParam & (1 << 30)) == 0 && SummonPowerUp.Instance?.OpenWithLink() == true);
             if (isRing && isDown)
             {
                 // It repeats while it is held
@@ -242,9 +242,8 @@ public sealed class ComboPowerUp : IMessageFilter, IDisposable
                 return true;
             }
             if (!isDown) return false;
-            var start = _start;
             Close();
-            if (start != null && SummonPowerUp.Instance?.Continue(start, ref m) == true) return true; // typing a name instead
+            if (SummonPowerUp.Instance?.Continue(ref m) == true) return true; // typing a name instead
             return keys == Keys.Escape; // the link stays. Any other key does what it always does.
         }
         if (_surface == null) return false;
