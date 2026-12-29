@@ -2962,11 +2962,23 @@
         <member name="P:VL.PowerUps.Summon.NodeEntry.Takes">
             <summary>The types of its inputs, in lower case, each one with a | in front.</summary>
         </member>
+        <member name="F:VL.PowerUps.Summon.NodeEntry.TypeNames">
+            <summary>How the types are really written.</summary>
+        </member>
         <member name="T:VL.PowerUps.Summon.Filter">
-            <summary>Only what is in a library, in a category and those below it, or in both.</summary>
+            <summary>Only what is in a library, in a category and those below it, or in both. Or what has a pin of a type, or a star.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.Filter.#ctor(System.String,System.String)">
-            <summary>Only what is in a library, in a category and those below it, or in both.</summary>
+            <summary>Only what is in a library, in a category and those below it, or in both. Or what has a pin of a type, or a star.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Filter.Type">
+            <summary>Without what is in it: Spread for a Spread&lt;Float32&gt;.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Filter.What">
+            <summary>As part of a sentence.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Filter.Has(VL.PowerUps.Summon.NodeEntry)">
+            <summary>Whether it has a star, only the <see cref="T:VL.PowerUps.Summon.Shelf"/> knows.</summary>
         </member>
         <member name="T:VL.PowerUps.Summon.NodeIndex">
             <summary>
@@ -2976,6 +2988,9 @@
         </member>
         <member name="P:VL.PowerUps.Summon.NodeIndex.Filters">
             <summary>All libraries and categories one can stay in. The large ones first.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.NodeIndex.Types(System.Boolean)">
+            <summary>All types nodes take or give, the usual ones first. Only read when someone types &lt; or &gt;.</summary>
         </member>
         <member name="P:VL.PowerUps.Summon.NodeIndex.Aspects">
             <summary>How many there are of each <see cref="T:VL.PowerUps.Summon.Aspect"/>.</summary>
@@ -3028,7 +3043,13 @@
             <summary>What could take the place of a node: its versions, nodes with the same name elsewhere, then its category.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.Search.IsIn(VL.PowerUps.Summon.NodeEntry)">
-            <summary>In one of the filters, if there are any.</summary>
+            <summary>What the filters leave, if there are any.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.Passes(VL.PowerUps.Summon.NodeEntry)">
+            <summary>Filters of the same sort add up, those of different sorts narrow it down: in Skia or Fuse, and gives a Layer.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.TypesFor">
+            <summary>The types that could be meant by the last &lt; or &gt;. Without a name, those that most nodes have.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.Search.FiltersFor(System.String)">
             <summary>The libraries and categories the text could mean, at most two.</summary>
@@ -3041,18 +3062,34 @@
         </member>
         <member name="T:VL.PowerUps.Summon.Shelf">
             <summary>
-            What stays from one time to the next: the places the user worked in, the nodes with a star, whether advanced ones are listed, and which libraries aren't new any more.
+            What stays from one time to the next: the banks with their filters, the nodes with a star, whether advanced ones are listed, and which libraries aren't new any more.
             In a file next to vvvv's settings. Several vvvv can change it, so each change is made in the file as it is by then.
             </summary>
         </member>
         <member name="T:VL.PowerUps.Summon.Shelf.Label">
-            <summary>A library or folder to stay in. It can be switched off without losing it.</summary>
+            <summary>One filter of a bank. It can be switched off without losing it.</summary>
         </member>
-        <member name="M:VL.PowerUps.Summon.Shelf.Enter(VL.PowerUps.Summon.Filter)">
-            <summary>Only this one is on then. A step into a folder of a label that is on takes the label along.</summary>
+        <member name="P:VL.PowerUps.Summon.Shelf.Contents.Bank">
+            <summary>The bank that is on. 0 for none, that's all nodes.</summary>
         </member>
-        <member name="M:VL.PowerUps.Summon.Shelf.MoveTo(VL.PowerUps.Summon.Shelf.Label,VL.PowerUps.Summon.Filter)">
-            <summary>One step up. If there is one like that already, they become one.</summary>
+        <member name="P:VL.PowerUps.Summon.Shelf.IsCurrent">
+            <summary>False if another vvvv changed the file.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Shelf.Bank">
+            <summary>The one that is on. 0 for none.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Shelf.Rest">
+            <summary>Starts with all nodes. That's only for this time, so it isn't written.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Shelf.FirstUsed">
+            <summary>0 if all are empty.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Shelf.Add(VL.PowerUps.Summon.Filter)">
+            <summary>With no bank on it goes to the first empty one, so none is changed by accident.</summary>
+            <returns>What the user should know about it.</returns>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Shelf.Undo">
+            <summary>The bank as it was before the last change. A second time: as it was after it.</summary>
         </member>
         <member name="P:VL.PowerUps.Summon.Shelf.Shown">
             <summary>For each <see cref="T:VL.PowerUps.Summon.Aspect"/>: whether it is listed like all others.</summary>
@@ -3170,7 +3207,7 @@
             and the window, never on what is in the list. So the field one types in stays where it is.
             </summary>
         </member>
-        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Pill(VL.PowerUps.Core.Painter,System.String,System.Single,System.Single,System.Single,System.Single,System.Boolean,System.Single,System.Boolean,System.Single)">
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Pill(VL.PowerUps.Core.Painter,System.String,System.Single,System.Single,System.Single,System.Single,System.Boolean,System.Single,System.Boolean,System.Single,System.Boolean)">
             <summary>A name in a pill. It is filled if it is on.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawField(VL.PowerUps.Core.Painter)">
@@ -3179,8 +3216,8 @@
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.ShortName(VL.PowerUps.Summon.Filter)">
             <summary>VL.Fuse and then the folder in it. The way in between is in the list.</summary>
         </member>
-        <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawLabels(VL.PowerUps.Core.Painter,System.Single)">
-            <summary>The places one was in. A click switches one on or off.</summary>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawShelf(VL.PowerUps.Core.Painter,System.Single)">
+            <summary>The banks, then what is in the one that is on. A click switches a label on or off.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawInfo(VL.PowerUps.Core.Painter,SkiaSharp.SKRect)">
             <summary>What the line does, or what is under the mouse. And the keys that help right now.</summary>
@@ -3234,11 +3271,35 @@
         <member name="P:VL.PowerUps.Summon.SummonPowerUp.Inside">
             <summary>The one folder one is in. Null if there are several, or none.</summary>
         </member>
+        <member name="P:VL.PowerUps.Summon.SummonPowerUp.HasShelf">
+            <summary>The line with the banks. Whoever has none doesn't see it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.IsHere(VL.PowerUps.Summon.Shelf.Label)">
+            <summary>Whether this document has nodes for it. If not it doesn't count, so that a bank with a missing library still shows the rest.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.LookInto(VL.PowerUps.Summon.Filter)">
+            <summary>Only for now. Nothing is kept.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Keep(VL.PowerUps.Summon.Filter)">
+            <summary>Puts it into the bank, where it stays.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.KeepInside">
+            <summary>The folder one looks into becomes a label.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.SwitchBank(System.Int32)">
+            <summary>The same one again: all nodes.</summary>
+        </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.SwitchLabels">
             <summary>All nodes, or back to where one was.</summary>
         </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.AskWhichToRemove">
+            <summary>With several of them, a digit has to follow.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Above(VL.PowerUps.Summon.Filter)">
+            <summary>One step out of the folder. Null: back to all that is in the bank.</summary>
+        </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.GoBack">
-            <summary>One step back: out of the folder, out of the library, then away from the link or node.</summary>
+            <summary>One step back: out of the folder, out of the bank, then away from the link or node.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.Leave">
             <summary>Forgets about the link or node, and just places.</summary>

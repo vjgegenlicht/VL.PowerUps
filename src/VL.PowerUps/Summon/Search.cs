@@ -140,14 +140,24 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
 
     bool IsKind(NodeEntry entry) => Kind == NodeKind.All || (Kind == NodeKind.Starred ? shelf.HasStar(entry.Id) : entry.Kind == Kind);
 
-    /// <summary>In one of the filters, if there are any.</summary>
+    /// <summary>What the filters leave, if there are any.</summary>
     public bool IsIn(NodeEntry entry)
     {
         if (!IsKind(entry)) return false;
-        if (filters.Count == 0) return true;
+        return filters.Count == 0 || Passes(entry) != _isElsewhere;
+    }
+
+    /// <summary>Filters of the same sort add up, those of different sorts narrow it down: in Skia or Fuse, and gives a Layer.</summary>
+    bool Passes(NodeEntry entry)
+    {
+        var (asked, met) = (0, 0);
         foreach (var filter in filters)
-            if (filter.Has(entry)) return !_isElsewhere;
-        return _isElsewhere;
+        {
+            var sort = 1 << (int)filter.Sort;
+            asked |= sort;
+            if ((met & sort) == 0 && (filter.Sort == FilterSort.Star ? shelf.HasStar(entry.Id) : filter.Has(entry))) met |= sort;
+        }
+        return asked == met;
     }
 
     bool IsExactly(NodeEntry entry)
@@ -155,7 +165,9 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
         foreach (var (isInput, type) in _types)
         {
             var all = isInput ? entry.Takes : entry.Gives;
-            if (!all.EndsWith(type, StringComparison.Ordinal) && !all.Contains(type + "|", StringComparison.Ordinal)) return false;
+            if (!Is(type) && !Is("|i" + type[1..])) return false;
+
+            bool Is(string name) => all.EndsWith(name, StringComparison.Ordinal) || all.Contains(name + "|", StringComparison.Ordinal);
         }
         return true;
     }
@@ -163,8 +175,28 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
     bool HasTypes(NodeEntry entry)
     {
         foreach (var (isInput, type) in _types)
-            if (!(isInput ? entry.Takes : entry.Gives).Contains(type, StringComparison.Ordinal)) return false;
+        {
+            var all = isInput ? entry.Takes : entry.Gives;
+            if (!all.Contains(type, StringComparison.Ordinal) && (type.Length < 4 || !all.Contains("|i" + type[1..], StringComparison.Ordinal))) return false; // layer is ILayer too
+        }
         return true;
+    }
+
+    /// <summary>The types that could be meant by the last &lt; or &gt;. Without a name, those that most nodes have.</summary>
+    public IEnumerable<Filter> TypesFor()
+    {
+        if (_types.Count == 0) return [];
+        var (isInput, name) = _types[^1];
+        name = name[1..];
+        var all = index.Types(isInput).Where(f => !filters.Contains(f));
+        return name.Length == 0 ? all.Take(6) : all.Select(f => (Filter: f, Match: Rate(f.Type!))).Where(f => f.Match > 0).OrderByDescending(f => f.Match).Select(f => f.Filter).Take(3);
+
+        int Rate(string type) => type.Equals(name, StringComparison.OrdinalIgnoreCase) ? 5
+            : type.Equals("I" + name, StringComparison.OrdinalIgnoreCase) ? 4
+            : type.StartsWith(name, StringComparison.OrdinalIgnoreCase) ? 3
+            : name.Length < 3 ? 0
+            : type.StartsWith("I" + name, StringComparison.OrdinalIgnoreCase) ? 2
+            : type.Contains(name, StringComparison.OrdinalIgnoreCase) ? 1 : 0;
     }
 
     /// <summary>The libraries and categories the text could mean, at most two.</summary>
@@ -172,6 +204,7 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
     {
         text = text.Trim();
         if (text.Length < 2) return [];
+        var words = text.Split('.', StringSplitOptions.RemoveEmptyEntries);
         var found = index.Filters.Where(f => !filters.Contains(f)).Select(f => (Filter: f, Match: Rate(f))).Where(f => f.Match > 0)
             .OrderByDescending(f => f.Match).ThenByDescending(f => f.Filter.IsLibrary).ThenByDescending(f => f.Filter.Count).Select(f => f.Filter).ToList();
         // The category Fuse is about the same as the library VL.Fuse
@@ -181,8 +214,8 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
         // While one is in a library, its folders are meant
         Filter Inside(Filter filter)
         {
-            if (filters.Count != 1 || filter.IsLibrary || filters[0].Library.Length == 0) return filter;
-            var inside = filter with { Library = filters[0].Library };
+            if (filter.IsLibrary || filters.Where(f => f.IsPlace).Take(2).ToList() is not [{ Library: { Length: > 0 } library }]) return filter;
+            var inside = filter with { Library = library };
             var count = index.Entries.Count(e => !e.IsAside && inside.Has(e));
             return count > 0 ? inside with { Count = count } : filter;
         }
@@ -193,7 +226,16 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
             var last = filter.Name[(filter.Name.LastIndexOf('.') + 1)..];
             if (last.Equals(text, StringComparison.OrdinalIgnoreCase)) return filter.IsLibrary ? 4 : 3;
             if (last.StartsWith(text, StringComparison.OrdinalIgnoreCase)) return 2;
-            return text.Contains('.') && filter.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+            if (!text.Contains('.')) return 0;
+            if (filter.Name.EndsWith("." + text, StringComparison.OrdinalIgnoreCase)) return 3;
+            // Some of the way is enough, and the start of each word: dis.comp.ui
+            var (steps, at) = (filter.Name.Split('.'), 0);
+            foreach (var word in words)
+            {
+                while (at < steps.Length && !steps[at].StartsWith(word, StringComparison.OrdinalIgnoreCase)) at++;
+                if (at++ >= steps.Length) return 0;
+            }
+            return at == steps.Length ? 2 : 1;
         }
     }
 

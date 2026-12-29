@@ -162,10 +162,13 @@ public sealed partial class SummonPowerUp
             case Keys.R: Recall(); return true;
             case Keys.D0: SwitchLabels(); return true;
             case >= Keys.D1 and <= Keys.D9:
-                if (key - Keys.D1 is var index && index >= _labels.Count) return true;
-                if (isShift) RemoveLabel(_labels[index]);
-                else SwitchLabel(_labels[index]);
+                var number = key - Keys.D0;
+                if (!isShift && number <= Shelf.Banks) SwitchBank(number);
+                else if (isShift && number <= _labels.Count) SwitchLabel(_labels[number - 1]);
                 return true;
+            case Keys.X: AskWhichToRemove(); return true;
+            case Keys.Z: UndoLabels(); return true;
+            case Keys.F: KeepInside(); return true;
         }
         return false;
     }
@@ -175,7 +178,8 @@ public sealed partial class SummonPowerUp
     static readonly (string Key, string What)[] s_withCtrl =
         [("1\u20139", "takes that line"), ("Space", "chooses several"), ("A", "chooses all"), ("D", "star"), ("F", "more filters"), ("F2 F3 F4", "advanced, ..."), ("\u2191 \u2193", "next section"), ("Backspace", "empties"), ("Enter", "vvvv's browser")];
     static readonly (string Key, string What)[] s_withAlt =
-        [("W S", "up, down"), ("A D", "kind of node"), ("E", "takes it"), ("Shift+E", "and goes on"), ("Q", "back"), ("C", "where it goes"), ("1\u20139", "label on, off"), ("Shift+1\u20139", "label away"), ("0  R", "labels, last text")];
+        [("W S", "up, down"), ("A D", "kind of node"), ("E  Shift+E", "takes it, goes on"), ("Q  C", "back, other place"), ("1\u20134  0", "bank, all nodes"), ("Shift+1\u20136", "label on, off"),
+         ("X  Z", "label away, undo"), ("F", "keeps this folder"), ("R", "last text")];
 
     /// <summary>What one can press with the key that is held. Null if it is none of the two.</summary>
     static (string Key, string What)[]? HeldKeys => Control.ModifierKeys switch

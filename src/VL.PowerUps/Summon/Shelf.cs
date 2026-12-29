@@ -5,25 +5,27 @@ using VL.PowerUps.Core;
 namespace VL.PowerUps.Summon;
 
 /// <summary>
-/// What stays from one time to the next: the places the user worked in, the nodes with a star, whether advanced ones are listed, and which libraries aren't new any more.
+/// What stays from one time to the next: the banks with their filters, the nodes with a star, whether advanced ones are listed, and which libraries aren't new any more.
 /// In a file next to vvvv's settings. Several vvvv can change it, so each change is made in the file as it is by then.
 /// </summary>
 sealed class Shelf
 {
+    public const int Banks = 4;
     const int MaxLabels = 6;
 
-    /// <summary>A library or folder to stay in. It can be switched off without losing it.</summary>
+    /// <summary>One filter of a bank. It can be switched off without losing it.</summary>
     public sealed class Label
     {
         public string Library { get; set; } = "";
         public string Category { get; set; } = "";
+        public string Sort { get; set; } = nameof(FilterSort.Place);
+        public string? Type { get; set; }
         public bool IsOn { get; set; }
-        public DateTime Last { get; set; }
 
         internal Filter Filter
         {
-            get => new(Library, Category);
-            set => (Library, Category) = (value.Library, value.Category);
+            get => new(Library, Category) { Sort = Enum.TryParse<FilterSort>(Sort, out var sort) && (Type != null || sort is FilterSort.Place or FilterSort.Star) ? sort : FilterSort.Place, Type = Type };
+            init => (Library, Category, Sort, Type) = (value.Library, value.Category, value.Sort.ToString(), value.Type);
         }
 
         // How many nodes it has here. In a document without the library that's none, then it isn't there.
@@ -41,10 +43,27 @@ sealed class Shelf
 
     public sealed class Contents
     {
-        public List<Label> Labels { get; set; } = [];
+        public List<List<Label>> Banks { get; set; } = [];
+        /// <summary>The bank that is on. 0 for none, that's all nodes.</summary>
+        public int Bank { get; set; }
+        public List<Label>? Labels { get; set; } // from before there were banks
         public List<string> Stars { get; set; } = [];
         public List<string> Shown { get; set; } = [];
         public List<string> Libraries { get; set; } = [];
+
+        internal Contents Complete()
+        {
+            if (Banks.Count == 0 && Labels is { Count: > 0 } old)
+            {
+                if (old.Exists(l => l.IsOn)) Bank = 1;
+                else old[0].IsOn = true;
+                Banks.Add(old);
+            }
+            Labels = null;
+            while (Banks.Count < Shelf.Banks) Banks.Add([]);
+            Bank = Math.Clamp(Bank, 0, Shelf.Banks);
+            return this;
+        }
     }
 
     static string FilePath => Path.Combine(VLSession.UserDocumentFolder, "VL.PowerUps.summon.view.json");
@@ -53,71 +72,119 @@ sealed class Shelf
     readonly Contents _contents;
     readonly HashSet<NodeName> _stars;
     readonly HashSet<string> _libraries;
-    bool _isChanged;
+    static DateTime _written;
+    readonly List<Label> _loose = []; // when all banks are taken. Only until the next bank, or until it is closed.
+    (int Bank, List<Label> Labels)? _before;
+
+    /// <summary>False if another vvvv changed the file.</summary>
+    public bool IsCurrent => !s_writing.IsCompleted || File.GetLastWriteTimeUtc(FilePath) == _written;
 
     public Shelf()
     {
         try
         {
+            _written = File.GetLastWriteTimeUtc(FilePath);
             _contents = JsonFile.Read<Contents>(FilePath) ?? new();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            _written = default;
             _contents = new();
         }
+        _contents.Complete();
         _stars = _contents.Stars.Select(s => s.Split('|', 2)).Where(s => s.Length == 2).Select(s => new NodeName(s[1], s[0])).ToHashSet();
         _libraries = _contents.Libraries.ToHashSet();
         foreach (var name in _contents.Shown)
             if (Enum.TryParse<Aspect>(name, out var aspect)) Shown[(int)aspect] = true;
     }
 
-    // ---- Labels. They change with every step into a folder, so they are only written in the end.
+    // ---- Banks. Every change is written at once, there is nothing to save.
 
-    public IReadOnlyList<Label> Labels => _contents.Labels;
-
-    /// <summary>Only this one is on then. A step into a folder of a label that is on takes the label along.</summary>
-    public void Enter(Filter filter)
+    /// <summary>The one that is on. 0 for none.</summary>
+    public int Bank
     {
-        var from = _contents.Labels.Find(l => l.IsOn && l.Filter.Contains(filter));
-        var label = _contents.Labels.Find(l => l.Filter == filter) ?? from;
-        if (label == null)
+        get => _contents.Bank;
+        set
         {
-            _contents.Labels.Add(label = new());
-            if (_contents.Labels.Count > MaxLabels) _contents.Labels.Remove(_contents.Labels.Where(l => l != label).MinBy(l => l.Last)!);
+            _loose.Clear();
+            if (_contents.Bank == value) return;
+            _contents.Bank = value;
+            Write(all => all.Bank = value);
         }
-        foreach (var other in _contents.Labels) other.IsOn = other == label;
-        label.Filter = filter;
-        label.Last = DateTime.UtcNow;
-        _isChanged = true;
     }
 
-    /// <summary>One step up. If there is one like that already, they become one.</summary>
-    public void MoveTo(Label label, Filter filter)
+    /// <summary>Starts with all nodes. That's only for this time, so it isn't written.</summary>
+    public void Rest() => _contents.Bank = 0;
+
+    public void Close() => _loose.Clear();
+
+    List<Label> Current => Bank == 0 ? _loose : _contents.Banks[Bank - 1];
+    public IReadOnlyList<Label> Labels => Current;
+    public IReadOnlyList<Label> LabelsOf(int bank) => _contents.Banks[bank - 1];
+    public bool IsUsed => _loose.Count > 0 || _contents.Banks.Exists(b => b.Count > 0);
+    public bool HasEmpty => _contents.Banks.Exists(b => b.Count == 0);
+    /// <summary>0 if all are empty.</summary>
+    public int FirstUsed => _contents.Banks.FindIndex(b => b.Count > 0) + 1;
+
+    /// <summary>With no bank on it goes to the first empty one, so none is changed by accident.</summary>
+    /// <returns>What the user should know about it.</returns>
+    public string? Add(Filter filter)
     {
-        _contents.Labels.RemoveAll(l => l != label && l.Filter == filter);
-        label.Filter = filter;
-        _isChanged = true;
+        var message = (string?)null;
+        if (Bank == 0 && _loose.Count == 0)
+        {
+            var free = _contents.Banks.FindIndex(b => b.Count == 0) + 1;
+            if (free > 0) Bank = free;
+            message = free > 0 ? $"now in bank {free}" : "only for now, all banks are in use";
+        }
+        var labels = Current;
+        var label = labels.Find(l => l.Filter == filter);
+        if (label == null && labels.Count >= MaxLabels) return $"no more than {MaxLabels} in a bank";
+        Remember();
+        if (label == null) labels.Add(label = new() { Filter = filter });
+        // Skia and a folder of it: together that would be all of Skia again
+        foreach (var other in labels)
+            if (other != label && (other.Filter.Contains(filter) || filter.Contains(other.Filter))) other.IsOn = false;
+        label.IsOn = true;
+        Store();
+        return message;
     }
 
-    public void Switch(Label label, bool isOn)
+    public void Switch(Label label)
     {
-        label.IsOn = isOn;
-        if (isOn) label.Last = DateTime.UtcNow;
-        _isChanged = true;
+        Remember();
+        label.IsOn = !label.IsOn;
+        Store();
     }
 
     public void Remove(Label label)
     {
-        _contents.Labels.Remove(label);
-        _isChanged = true;
+        Remember();
+        Current.Remove(label);
+        Store();
     }
 
-    public void Save()
+    /// <summary>The bank as it was before the last change. A second time: as it was after it.</summary>
+    public bool Undo()
     {
-        if (!_isChanged) return;
-        _isChanged = false;
-        var labels = _contents.Labels.Select(l => new Label { Filter = l.Filter, IsOn = l.IsOn, Last = l.Last }).ToList();
-        Write(all => all.Labels = labels);
+        if (_before is not { } before) return false;
+        if (before.Bank != Bank) Bank = before.Bank;
+        Remember();
+        Current.Clear();
+        Current.AddRange(before.Labels);
+        Store();
+        return true;
+    }
+
+    void Remember() => _before = (Bank, Copy(Current));
+
+    static List<Label> Copy(List<Label> labels) => labels.ConvertAll(l => new Label { Filter = l.Filter, IsOn = l.IsOn });
+
+    void Store()
+    {
+        if (Bank == 0) return;
+        var (bank, labels) = (Bank, Copy(Current));
+        Write(all => all.Banks[bank - 1] = labels);
     }
 
     // ---- The rest
@@ -169,7 +236,8 @@ sealed class Shelf
     {
         try
         {
-            JsonFile.Change(FilePath, change);
+            JsonFile.Change<Contents>(FilePath, all => change(all.Complete()));
+            _written = File.GetLastWriteTimeUtc(FilePath);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

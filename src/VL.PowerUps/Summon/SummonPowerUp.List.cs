@@ -5,7 +5,7 @@ namespace VL.PowerUps.Summon;
 
 public sealed partial class SummonPowerUp
 {
-    const int MaxTried = 1500, MaxFitting = 100, FewFound = 5, Usual = 6;
+    const int MaxTried = 1500, MaxFitting = 100, FewFound = 5, Usual = 6, FewToList = 60;
 
     enum RowKind { Node, Thing, Filter, Library, All, Up, Aspect, Title }
 
@@ -87,26 +87,35 @@ public sealed partial class SummonPowerUp
             foreach (var entry in _found.Where(e => _spot.PinsFor(e) != null).OrderByDescending(e => _usage!.Count(e.Id))) _rows.Add(new Row(RowKind.Node, entry));
             return;
         }
-        if (Inside is { } label)
+        if (Inside is { } inside)
         {
-            _rows.Add(new Row(RowKind.Up, Note: _search.Up(label.Filter)?.Name ?? "All nodes"));
-            if (!label.Filter.IsLibrary && _spot.Kind == SpotKind.Free && Together.Count() is > 1 and <= MaxAtOnce) _rows.Add(new Row(RowKind.All));
-            if (label.Filter.IsLibrary)
-            {
-                AddNodes($"Usually after {_above}", _following, 3);
-                AddNodes("Starred", Stars, 5);
-                if (_rows.Exists(r => r.Kind == RowKind.Title)) Title("All of it");
-            }
+            _rows.Add(new Row(RowKind.Up, Note: _inside is null ? "All nodes" : Above(inside)?.Name ?? (_labels.Count > 0 ? $"Bank {_shelf!.Bank}" : "All nodes")));
+            if (!inside.IsLibrary && _spot.Kind == SpotKind.Free && Together.Count() is > 1 and <= MaxAtOnce) _rows.Add(new Row(RowKind.All));
         }
-        foreach (var filter in _filters)
+        var places = _filters.FindAll(f => f.IsPlace);
+        // Where one starts, what fits best comes first
+        if (_inside is not { IsLibrary: false }) AddNodes($"Usually after {_above}", _following, 3);
+        if (Inside is { IsLibrary: true }) AddNodes("Starred", Stars, 5);
+        if (places.Count < 2 && _rows.Exists(r => r.Kind == RowKind.Title)) Title("All of it");
+        if (places.Count == 0 && (_found.Count <= FewToList || _filters.Exists(f => f.Sort == FilterSort.Star)))
         {
-            var (folders, own, category) = Summon.Search.Level(_filters.Count == 1 ? _found : _found.FindAll(filter.Has), filter.Library, filter.Category);
-            if (_filters.Count > 1) Title(filter.Name);
+            // Only a type or the favorites: a short list needs no folders
+            _rows.AddRange(_found.Where(e => _spot.PinsFor(e) != null).OrderByDescending(_search.Bonus).Select(e => new Row(RowKind.Node, e)));
+            AddAside(_found.Count == 0);
+            return;
+        }
+        if (places.Count == 0) places.Add(new Filter("", ""));
+        foreach (var filter in places)
+        {
+            var (folders, own, category) = Summon.Search.Level(places.Count == 1 ? _found : _found.FindAll(filter.Has), filter.Library, filter.Category);
+            if (places.Count > 1) Title(filter.Name);
             _rows.AddRange(folders.Select(f => new Row(RowKind.Filter, Filter: f, Note: category.Length > 0 && f.Category.Length > category.Length ? f.Category[(category.Length + 1)..] : f.Category)));
             _rows.AddRange(own.Where(e => _spot.PinsFor(e) != null).Select(e => new Row(RowKind.Node, e, Note: "")));
         }
         AddAside(_found.Count == 0);
     }
+
+    static readonly string[] s_favorites = ["*", "fav", "star", "stars", "starred", "favorite", "favorites", "favourite", "favourites"];
 
     void Search(string text)
     {
@@ -130,6 +139,10 @@ public sealed partial class SummonPowerUp
         List<Library> missing = _kind != NodeKind.All || _spot.Kind == SpotKind.Instead || hasTypes || text.Length < 3 ? []
             : _libraries.Where(l => l.Id.Contains(text, StringComparison.OrdinalIgnoreCase)).OrderByDescending(l => IsNameOf(l.Id, text)).ThenBy(l => l.Id.Length).ToList();
         if (_kind != NodeKind.New && !hasTypes) AddPlaces(text, isExact, missing.FindAll(l => l.IsInstalled));
+        if (_kind != NodeKind.New && hasTypes && _search != null) // just < or > asks for a type
+            _rows.InsertRange(text is "<" or ">" ? 0 : Math.Min(1, _rows.Count), _search.TypesFor().Select(f => new Row(RowKind.Filter, Filter: f)));
+        if (_kind != NodeKind.New && s_favorites.Contains(text, StringComparer.OrdinalIgnoreCase) && !_filters.Contains(Filter.Star))
+            _rows.Insert(Math.Min(1, _rows.Count), new Row(RowKind.Filter, Filter: Filter.Star with { Count = _shelf!.Stars.Count(s => _index?.Find(s) != null) }));
         if (_kind != NodeKind.New && things is not [{ Score: > 300 }, ..]) // not for a value
         {
             AddAside(_found.Count < FewFound);
@@ -163,8 +176,8 @@ public sealed partial class SummonPowerUp
     /// <summary>Libraries and folders with that name, one place below the best node, so that Enter still takes that. But whoever types the name of a library means it.</summary>
     void AddPlaces(string text, bool isExact, List<Library> installed)
     {
-        var filters = _search?.FiltersFor(text).Where(f => f.Count > 1).ToList() ?? [];
-        var isMeant = !isExact && filters is [{ IsLibrary: true, Name: var library }, ..] && IsNameOf(library, text);
+        var filters = _search?.FiltersFor(text).Where(f => f.Count > 1 || text.Contains('.')).ToList() ?? [];
+        var isMeant = !isExact && filters is [{ Name: var name } first, ..] && (first.IsLibrary || text.Contains('.')) && IsNameOf(name, text);
         _rows.InsertRange(isMeant ? 0 : Math.Min(1, _rows.Count), filters.Select(f => new Row(RowKind.Filter, Filter: f)));
         var isWanted = installed.Count > 0 && !isExact && IsNameOf(installed[0].Id, text) && !filters.Exists(f => IsNameOf(f.Name, text));
         _rows.InsertRange(isWanted ? 0 : Math.Min(3, _rows.Count), installed.Take(3).Select(l => new Row(RowKind.Library, Library: l)));
@@ -219,7 +232,7 @@ public sealed partial class SummonPowerUp
 
     void SetText(string text)
     {
-        (_text, _message) = (text, null);
+        (_text, _message, _isRemoving) = (text, null, false);
         Refresh();
         _surface?.Invalidate();
     }
