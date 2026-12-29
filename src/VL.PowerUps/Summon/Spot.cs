@@ -136,14 +136,14 @@ sealed class Spot
 
     bool TakesSource(IPinDefinitionSymbol input)
     {
-        if (Source!.DataHubSymbol() is not { SourceType: { } source } symbol || input.Type is not { } sink) return input.Name == Source.Name; // vvvv doesn't know yet
+        if (Source!.DataHubSymbol() is not { SourceType: { } source } symbol || input.Type is not { } sink) return input.Name == Source!.Name; // vvvv doesn't know yet
         if (_takes.TryGetValue(sink, out var fits)) return fits;
         return _takes[sink] = source.Equals(sink) || source.CanConnectToSink(sink, allowAdditionalConstraints: true, (symbol.SymbolSource as DocSymbols)?.DefaultScope);
     }
 
     bool GivesSink(IPinDefinitionSymbol output)
     {
-        if (Sink!.DataHubSymbol() is not { SinkType: { } sink } symbol || output.Type is not { } source) return output.Name == Sink.Name;
+        if (Sink!.DataHubSymbol() is not { SinkType: { } sink } symbol || output.Type is not { } source) return output.Name == Sink!.Name;
         if (_gives.TryGetValue(source, out var fits)) return fits;
         return _gives[source] = source.Equals(sink) || source.CanConnectToSink(sink, allowAdditionalConstraints: true, (symbol.SymbolSource as DocSymbols)?.DefaultScope);
     }
