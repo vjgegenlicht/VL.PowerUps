@@ -31,6 +31,7 @@ sealed class InventoryWindow : Form
     readonly Sheet<int> _sheet = new(); // one more than the index, because 0 is nothing
     int _current;
     bool _isClosing;
+    PowerUpInfo? _from; // the window the user comes from
 
     public InventoryWindow()
     {
@@ -49,6 +50,7 @@ sealed class InventoryWindow : Form
 
     public void ShowOver(Form owner, Control? patch)
     {
+        _from = PowerUpInfo.All.FirstOrDefault(p => p.HasFocus?.Invoke() == true);
         var dpi = owner.DeviceDpi / 96f;
         var rows = (s_items.Length + Columns - 1) / Columns;
         Size = new Size((int)((Columns * (Slot + Gap) - Gap + 2 * Margin_) * dpi), (int)((rows * (Slot + Gap) + 2 * Margin_ + 78) * dpi));
@@ -67,7 +69,8 @@ sealed class InventoryWindow : Form
         _surface.Invalidate();
     }
 
-    void Take(Item item, bool settings = false)
+    /// <param name="byKeys">Goes into a window that is open, instead of closing it.</param>
+    void Take(Item item, bool settings = false, bool byKeys = false)
     {
         var owner = Owner;
         _isClosing = true;
@@ -75,7 +78,15 @@ sealed class InventoryWindow : Form
         if (item.PowerUp is { IsOn: true, Toggle: { } toggle } && !settings)
         {
             ActivePatch.Current?.Control.Focus();
-            toggle();
+            PowerUpInfo.IsByKeys = byKeys && item.PowerUp != _from;
+            try
+            {
+                toggle();
+            }
+            finally
+            {
+                PowerUpInfo.IsByKeys = false;
+            }
         }
         else SettingsDialog.Open(owner, item.PowerUp); // one that is switched off can be switched on there
     }
@@ -83,11 +94,12 @@ sealed class InventoryWindow : Form
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         var item = Array.FindIndex(s_items, i => i.Key == keyData);
-        if (item >= 0) Take(s_items[item]);
+        if (item >= 0) Take(s_items[item], byKeys: true);
         else switch (keyData)
         {
             case Keys.Escape: Close(); break;
-            case Keys.Return or Keys.Space: Take(s_items[_current]); break;
+            case Keys.Return or Keys.Space: Take(s_items[_current], byKeys: true); break;
+            case Keys.F or Keys.Apps or Keys.Return | Keys.Shift or Keys.F10 | Keys.Shift: Take(s_items[_current], settings: true); break;
             case Keys.Left: Choose(Math.Max(0, _current - 1)); break;
             case Keys.Right or Keys.Tab: Choose((_current + 1) % s_items.Length); break;
             case Keys.Up: Choose(_current >= Columns ? _current - Columns : _current); break;

@@ -310,6 +310,58 @@ public sealed class TabDeckWindow : PowerUpWindow
         return default;
     }
 
+    protected override IEnumerable<ClickPlace> ClickPlaces => _targets.Select(t => new ClickPlace(t.Area, t.Target));
+    protected override void PointAt(object? target) => Hover(target is Target place ? place : default);
+    protected override object? StartPlace => _tabs.Find(t => t.Window == _active) is { } tab ? new Target(Action.Show, tab) : null;
+    protected override bool SkipsInner => true;
+    protected override string OwnKeys => "X: close the tab, or all of a document\nC: keep it open\nR: bring back what was closed last\nCtrl with left or right: move the tab";
+    protected override void Press(object target, System.Drawing.Point at)
+    {
+        if (target is Target { Action: Action.CloseIdle or Action.Reopen or Action.Keep }) Stay(() => Run((Target)target, at));
+        else Run((Target)target, at);
+        Repaint();
+    }
+    protected override void OpenMenu(object? target, System.Drawing.Point at) => ShowMenu(target is Target place ? place.Tab : null, at);
+    protected override string? Hint => _hint;
+    protected override void ScrollBy(SKPoint at, float by)
+    {
+        _scroll += by * 96f / DeviceDpi;
+        Repaint();
+    }
+
+    protected override bool PressKey(Keys keys, bool isByKeys)
+    {
+        if (!isByKeys) return false;
+        switch (keys)
+        {
+            case Keys.X or Keys.Delete:
+                if (_hovered.Tab is { } tab) Stay(() => Close([tab]));
+                else if (_hovered.Document is { } document) Stay(() => Run(new Target(Action.CloseDocument, Document: document), default));
+                return true;
+            case Keys.C:
+                if (_hovered.Tab is { } kept) Keep(kept);
+                return true;
+            case Keys.R: Stay(Reopen); return true;
+            case Keys.Left | Keys.Control or Keys.A | Keys.Control: Shift(-1); return true;
+            case Keys.Right | Keys.Control or Keys.D | Keys.Control: Shift(1); return true;
+        }
+        return false;
+    }
+
+    /// <summary>Moves the real tab past the one next to it.</summary>
+    void Shift(int by)
+    {
+        if (_hovered.Tab is not { } tab) return;
+        var group = _tabs.Where(t => t.DocumentPath == tab.DocumentPath && t.Window.Pane == tab.Window.Pane).ToList();
+        var next = group.IndexOf(tab) + by;
+        if (next < 0 || next >= group.Count) return;
+        var pane = tab.Window.Pane;
+        var order = _tabs.Select(t => t.Window).Where(w => w.Pane == pane && w != tab.Window).ToList();
+        order.Insert(order.IndexOf(group[next].Window) + (by > 0 ? 1 : 0), tab.Window);
+        Stay(() => EditorTabs.Arrange(pane, order));
+        _nextLook = 0;
+    }
+
     void Hover(Target target)
     {
         if (target == _hovered) return;
@@ -396,6 +448,7 @@ public sealed class TabDeckWindow : PowerUpWindow
 
         canvas.Save();
         canvas.ClipRect(SKRect.Create(0, 0, width, space));
+        Scrolled.Add(SKRect.Create(0, 0, width * dpi, space * dpi));
         foreach (var place in places)
         {
             DrawHeader(place);

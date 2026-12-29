@@ -19,6 +19,8 @@ public sealed class MinimapPowerUp(NodeContext nodeContext) : PowerUp<MinimapWin
     readonly LinkHopper _links = new(); // works with the window closed too
     Sonar? _sonar;
 
+    protected override bool GoesIn => false;
+
     protected override MinimapWindow CreateWindow(WindowContext context) => new(context, new Int2(320, 220), _links);
 
     /// <param name="toggle">Opens or closes the minimap. Connect the On Execute output of a Command node.</param>

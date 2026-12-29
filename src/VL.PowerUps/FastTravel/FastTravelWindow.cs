@@ -87,7 +87,7 @@ public sealed class FastTravelWindow : PowerUpWindow
     }
 
     /// <summary>Puts the cursor into the window and starts where the user is.</summary>
-    public void Begin()
+    public new void Begin()
     {
         SearchFor("");
         _nextLook = 0;
@@ -301,10 +301,22 @@ public sealed class FastTravelWindow : PowerUpWindow
             case Keys.Right or Keys.Left: _view.Move(keyData); return true;
             case Keys.Right | Keys.Shift when _query.Length == 0 && _selected != null && _view is TreeView tree: tree.ToggleAll(_selected); return true;
             case >= (Keys.D1 | Keys.Control) and <= (Keys.D4 | Keys.Control): Show(_views[(int)(keyData & Keys.KeyCode) - (int)Keys.D1]); return true;
+            case Keys.Home | Keys.Control: Run(new Target(Action.Root)); return true;
+            case Keys.Apps or Keys.F10 | Keys.Shift: ShowMenu(new(LogicalToDeviceUnits(12), LogicalToDeviceUnits(40))); return true;
+            case Keys.Oemplus | Keys.Control or Keys.Add | Keys.Control: Zoom(-1); return true;
+            case Keys.OemMinus | Keys.Control or Keys.Subtract | Keys.Control: Zoom(1); return true;
             case Keys.Home: if (_query.Length == 0 && _selected != null) Select(_selected.Root); return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);
     }
+
+    void Zoom(int by)
+    {
+        _view.Wheel(new SKPoint(_viewArea.Width / 2, _viewArea.Height / 2), by, true);
+        Repaint();
+    }
+
+    protected override bool TakesKeys => false; // the letters are for searching
 
     void Step(Keys key, int steps)
     {

@@ -49,6 +49,9 @@ public sealed class PowerUpInfo
     /// <summary>Opens or closes its window. Null for those without one, and until vvvv started it.</summary>
     internal System.Action? Toggle { get; set; }
     internal Func<bool>? IsOpen { get; set; }
+    internal Func<bool>? HasFocus { get; set; }
+    /// <summary>True while a key in the inventory calls <see cref="Toggle"/>: then it goes into a window that is open already.</summary>
+    internal static bool IsByKeys { get; set; }
 
     /// <param name="entry">A menu entry. It can have a part after a colon.</param>
     public static PowerUpInfo? Of(string entry) => s_all.Find(p => p.Name == entry.Split(':')[0]);

@@ -278,6 +278,52 @@ public sealed class MinimapWindow : PowerUpWindow, ILinkMap
 
     protected override bool IsTool => false; // the one window that is meant to stay
 
+    // ---- Without the mouse
+
+    protected override IEnumerable<ClickPlace> ClickPlaces => _map == null || _tour != null ? [] : _map.Labels.Places.Select(p => new ClickPlace(p.Area, p.Definition.Element.Identity));
+    protected override void Press(object target, System.Drawing.Point at)
+    {
+        if (_map?.Labels.Places.FirstOrDefault(p => p.Definition.Element.Identity.Equals(target)).Definition is not { Canvas: { } canvas }) return;
+        _patch?.Control.Focus();
+        ActivePatch.Open(canvas);
+    }
+    protected override void OpenMenu(object? target, System.Drawing.Point at) => ShowFilterMenu(new(8, 8));
+    protected override string OwnKeys => "Arrows or WASD: move the patch\nZ and X, or + and \u2212: zoom\nTab: next place, or next definition\nE: open the definition\nM: next mode\nF: filters\nG: fog of war\n1 to 4: filter banks, with Ctrl to save, with Shift for their menu";
+
+    protected override bool PressKey(Keys keys, bool isByKeys)
+    {
+        if (!isByKeys || _patch is not { } patch) return false;
+        switch (keys)
+        {
+            case Keys.Left or Keys.A: Pan(-1, 0); return true;
+            case Keys.Right or Keys.D: Pan(1, 0); return true;
+            case Keys.Up or Keys.W: Pan(0, -1); return true;
+            case Keys.Down or Keys.S: Pan(0, 1); return true;
+            case Keys.Z or Keys.Oemplus or Keys.Add or Keys.PageUp: patch.Zoom(1.2f); return true;
+            case Keys.X or Keys.OemMinus or Keys.Subtract or Keys.PageDown: patch.Zoom(1 / 1.2f); return true;
+            case Keys.Tab when _tour != null: _tour.Go(Step.Down); return true;
+            case Keys.Tab | Keys.Shift when _tour != null: _tour.Go(Step.Up); return true;
+            case Keys.Home when _tour != null: _tour.Go(Step.First); return true;
+            case Keys.End when _tour != null: _tour.Go(Step.Last); return true;
+            case Keys.M: NextMode(); return true;
+            case Keys.G: SwitchFog(_fog == null); return true;
+        }
+        if ((keys & Keys.KeyCode) - Keys.D1 is var bank && (bank < 0 || bank >= FilterBanks.Count)) return false;
+        switch (keys & ~Keys.KeyCode)
+        {
+            case Keys.None: PressBank(bank, false); return true;
+            case Keys.Control: PressBank(bank, true); return true;
+            case Keys.Shift: ShowBankMenu(bank, new(8, Surface.ClientSize.Height - 8)); return true;
+        }
+        return false;
+
+        void Pan(int x, int y)
+        {
+            var area = patch.VisibleArea;
+            patch.CenterOn(new(area.X + area.Width * (0.5f + x * 0.2f), area.Y + area.Height * (0.5f + y * 0.2f)));
+        }
+    }
+
     bool HasFocus(nint window) => window == _patch?.Control.Handle || window == Surface.Handle || window == Handle;
 
     public override void Tick()

@@ -27,6 +27,7 @@ public abstract class PowerUp<TWindow> : IDisposable where TWindow : PowerUpWind
         _info = info;
         info.Toggle = () => { if (IsOn) Toggle(OpenWindow); };
         info.IsOpen = () => OpenWindow != null;
+        info.HasFocus = () => OpenWindow?.ContainsFocus == true;
         _name = name;
         _windows = nodeContext.AppHost.Services.GetRequiredService<WindowManager>();
         _registration = _windows.RegisterWindowFactory(IWindowFactory.FromDelegate(name, context => _window = CreateWindow(context)));
@@ -72,13 +73,19 @@ public abstract class PowerUp<TWindow> : IDisposable where TWindow : PowerUpWind
     /// <param name="open">The window if it is open.</param>
     protected virtual void Toggle(TWindow? open)
     {
-        if (open != null) open.Hide();
-        else
+        var isByKeys = PowerUpInfo.IsByKeys || GoesIn && Control.ModifierKeys != Keys.None; // the menu is used without
+        if (open != null)
         {
-            Open();
-            ActivePatch.Current?.Control.Focus(); // keep patching
+            // From the patch the keys lead into the window, and from there they close it
+            if (isByKeys && !open.ContainsFocus) open.Begin();
+            else open.Hide();
         }
+        else if (Open() is { } window && isByKeys && GoesIn) window.Begin();
+        else ActivePatch.Current?.Control.Focus(); // keep patching
     }
+
+    /// <summary>Who opens it with a key wants to use it. Not so with a window that is always there.</summary>
+    protected virtual bool GoesIn => true;
 
     protected TWindow? Open()
     {
@@ -101,6 +108,7 @@ public abstract class PowerUp<TWindow> : IDisposable where TWindow : PowerUpWind
     {
         _info.Toggle = null;
         _info.IsOpen = null;
+        _info.HasFocus = null;
         _subscription?.Dispose();
         _registration.Dispose();
         _window?.Dispose();

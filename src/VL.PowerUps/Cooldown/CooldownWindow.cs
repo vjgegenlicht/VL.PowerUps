@@ -81,6 +81,34 @@ public sealed class CooldownWindow : PowerUpWindow
         _spot = spot;
     }
 
+    protected override void OpenMenu(object? target, System.Drawing.Point at) => ShowMenu(at);
+    protected override string OwnKeys => "Space or E: start, pause, go on\nRight or D: work\nLeft or A: break\nUp and down, or W and S: longer, shorter\nR: the full time again\nX: stop";
+
+    protected override bool PressKey(Keys keys, bool isByKeys)
+    {
+        switch (keys)
+        {
+            case Keys.Space or Keys.Return or Keys.E: Take(new(Zone.Play)); return true;
+            case Keys.Right or Keys.D: Take(new(Zone.Work, _timer.IndexOf(Phase.Work))); return true;
+            case Keys.Left or Keys.A: Take(new(Zone.Break, _timer.IndexOf(Phase.Break))); return true;
+            case Keys.Up or Keys.W: Turn(1); return true;
+            case Keys.Down or Keys.S: Turn(-1); return true;
+            case Keys.R or Keys.Back: Take(new(Zone.Reset)); return true;
+            case Keys.X or Keys.Delete: Take(new(Zone.Stop)); return true;
+        }
+        return false;
+
+        void Turn(int by) => Take(new(_timer.Phase == Phase.Break ? Zone.Break : Zone.Work, Math.Clamp(_timer.IndexOf(_timer.Phase) + by, 0, RoundTimer.StepsOf(_timer.Phase).Length - 1)));
+
+        void Take(Spot spot)
+        {
+            _told = spot.IsTime ? spot : null;
+            _toldAt = _moved = Stopwatch.GetTimestamp();
+            _spot = spot;
+            Do(spot);
+        }
+    }
+
     void Do(Spot spot)
     {
         switch (spot.Zone)

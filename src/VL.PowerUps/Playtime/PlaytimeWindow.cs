@@ -140,6 +140,19 @@ public sealed class PlaytimeWindow : PowerUpWindow
         return default;
     }
 
+    protected override IEnumerable<ClickPlace> ClickPlaces => _targets.Select(t => new ClickPlace(t.Area, t.Target));
+    protected override void PointAt(object? target) => Hover(target is Target place ? place : default);
+    protected override void Press(object target, System.Drawing.Point at) => Run((Target)target, at);
+    protected override void OpenMenu(object? target, System.Drawing.Point at) => ShowMenu(target is Target place ? place : default, at);
+    protected override string? Hint => _hint;
+    protected override void ScrollBy(SKPoint at, float by)
+    {
+        by *= 96f / DeviceDpi;
+        if (at.X >= _sideFrom) _sideScroll += by;
+        else _scroll += by;
+        Repaint();
+    }
+
     void Hover(Target target)
     {
         if (target == _hovered) return;
@@ -373,6 +386,7 @@ public sealed class PlaytimeWindow : PowerUpWindow
         float Column(SKRect area, ref float scroll, Func<float, float> draw)
         {
             clip = area;
+            Scrolled.Add(new SKRect(area.Left * dpi, area.Top * dpi, area.Right * dpi, area.Bottom * dpi));
             canvas.Save();
             canvas.ClipRect(area);
             var contentEnd = draw(area.Top - scroll);

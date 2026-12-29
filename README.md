@@ -31,6 +31,45 @@ Three more are tools for the link you are drawing. **Hold the keys and they are 
 
 An empty shortcut means that there is none at first. You can give every power-up its own in the settings.
 
+## Without the mouse
+
+Open a power-up with its key, in the inventory or with a shortcut, and the keyboard is in its window. Open it with the mouse, and you just keep patching. If the window is open already, the same key leads into it, and from there it closes it. The Minimap is the exception: <kbd>Alt</kbd>+<kbd>M</kbd> only shows and hides it, <kbd>Alt</kbd>+<kbd>W</kbd> <kbd>1</kbd> leads into it.
+
+These work in every window. A frame shows where you are:
+
+| Key | Left hand | |
+|---|---|---|
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> | <kbd>W</kbd> <kbd>S</kbd> <kbd>A</kbd> <kbd>D</kbd> | Go to the next row or button |
+| <kbd>Enter</kbd> | <kbd>E</kbd> or <kbd>Space</kbd> | Click |
+| <kbd>Menu</kbd> or <kbd>Shift</kbd>+<kbd>F10</kbd> | <kbd>F</kbd> | The right-click menu, with the settings |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | | One after the other |
+| <kbd>Page Up</kbd> <kbd>Page Down</kbd> <kbd>Home</kbd> <kbd>End</kbd> | | Scroll |
+| <kbd>Esc</kbd> | <kbd>Q</kbd> | Back to the patch. A floating window closes |
+| <kbd>F1</kbd> | | Shows the keys of the window |
+
+Some windows have more:
+
+| Window | Key | |
+|---|---|---|
+| Tab Deck | <kbd>X</kbd> or <kbd>Delete</kbd> | Close the tab. On the name of a document: all of its tabs |
+| | <kbd>C</kbd> | Keep it open |
+| | <kbd>R</kbd> | Bring back what was closed last |
+| | <kbd>Ctrl</kbd>+<kbd>←</kbd> / <kbd>→</kbd> | Move the tab |
+| Cooldown | <kbd>Space</kbd> or <kbd>E</kbd> | Start, pause, go on |
+| | <kbd>→</kbd> / <kbd>←</kbd> | Work / break |
+| | <kbd>↑</kbd> / <kbd>↓</kbd> | Longer / shorter |
+| | <kbd>R</kbd>, <kbd>X</kbd> | The full time again, stop |
+| Minimap | Arrows | Move the patch |
+| | <kbd>Z</kbd> / <kbd>X</kbd>, or <kbd>+</kbd> / <kbd>−</kbd> | Zoom |
+| | <kbd>M</kbd>, <kbd>F</kbd>, <kbd>G</kbd> | Next mode, filters, fog of war |
+| | <kbd>1</kbd> to <kbd>4</kbd> | Filter banks. With <kbd>Ctrl</kbd> to save, with <kbd>Shift</kbd> for their menu |
+| | <kbd>Tab</kbd>, <kbd>E</kbd> | Next match, or next definition. Open the definition |
+| Fast Travel | <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> | Zoom. Letters are for searching there |
+| | <kbd>Ctrl</kbd>+<kbd>Home</kbd> | To the root |
+| Inventory | <kbd>F</kbd> | Settings of the slot |
+
+Radar, Link Portal and Combo need a link in the hand, and that one is drawn with the mouse. Without it, [Summon](#summon) places and connects nodes.
+
 ## Settings
 
 Choose **Power-up Settings** in vvvv's menu, the last slot in the power-ups, or **Settings…** in the right-click menu of a power-up. There is a page for each one:

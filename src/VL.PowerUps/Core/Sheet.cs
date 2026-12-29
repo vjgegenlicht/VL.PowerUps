@@ -34,6 +34,10 @@ sealed class Sheet<TTarget> : IDisposable where TTarget : struct
         return default;
     }
 
+    /// <summary>In the pixels of the window.</summary>
+    public IEnumerable<(SKRect Area, TTarget Target)> Targets => _targets.Select(t => (Scaled(t.Area), t.Target));
+    public SKRect Scaled(SKRect area) => new(area.Left * _dpi, area.Top * _dpi, area.Right * _dpi, area.Bottom * _dpi);
+
     public void AddTarget(SKRect area, TTarget target)
     {
         area.Intersect(_clip);

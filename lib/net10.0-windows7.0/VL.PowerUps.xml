@@ -638,6 +638,9 @@
         <member name="M:VL.PowerUps.Core.PowerUp`1.Toggle(`0)">
             <param name="open">The window if it is open.</param>
         </member>
+        <member name="P:VL.PowerUps.Core.PowerUp`1.GoesIn">
+            <summary>Who opens it with a key wants to use it. Not so with a window that is always there.</summary>
+        </member>
         <member name="M:VL.PowerUps.Core.PowerUp`1.PlaceInCorner(`0)">
             <summary>The first time, a window goes to the top right corner of the patch. After that vvvv remembers its place.</summary>
         </member>
@@ -652,6 +655,9 @@
         <member name="P:VL.PowerUps.Core.PowerUpInfo.Toggle">
             <summary>Opens or closes its window. Null for those without one, and until vvvv started it.</summary>
         </member>
+        <member name="P:VL.PowerUps.Core.PowerUpInfo.IsByKeys">
+            <summary>True while a key in the inventory calls <see cref="P:VL.PowerUps.Core.PowerUpInfo.Toggle"/>: then it goes into a window that is open already.</summary>
+        </member>
         <member name="M:VL.PowerUps.Core.PowerUpInfo.Of(System.String)">
             <param name="entry">A menu entry. It can have a part after a colon.</param>
         </member>
@@ -661,9 +667,13 @@
             Unlike the SkiaWindow node of VL.HDE, which repaints every frame, it paints only after <see cref="M:VL.PowerUps.Core.PowerUpWindow.Repaint"/>.
             A power-up stays open all day next to the patch, so while nothing changes it should cost nothing.
             </summary>
+            <summary>
+            Everything one can click, without the mouse: the arrow keys or WASD go from one place to the next, Enter or E clicks, F opens the menu, Q or Escape leads back to the patch.
+            A window only has to tell its places. Until a key is pressed in it, this does nothing.
+            </summary>
         </member>
         <member name="P:VL.PowerUps.Core.PowerUpWindow.IsPointed">
-            <summary>The mouse is over the window. What one can click shows up then, the rest of the time it would only be in the way.</summary>
+            <summary>The mouse is over the window, or the keyboard is in it. What one can click shows up then, the rest of the time it would only be in the way.</summary>
         </member>
         <member name="P:VL.PowerUps.Core.PowerUpWindow.IsTool">
             <summary>A tool leaves when it is done or with Escape, unless it is docked.</summary>
@@ -685,6 +695,61 @@
         </member>
         <member name="M:VL.PowerUps.Core.PowerUpWindow.ProcessCmdKey(System.Windows.Forms.Message@,System.Windows.Forms.Keys)">
             <summary>Editor shortcuts keep working while this window has the focus.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Core.PowerUpWindow.ClickPlace">
+            <param name="Area">In the pixels of the window.</param>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.ClickPlace.#ctor(SkiaSharp.SKRect,System.Object)">
+            <param name="Area">In the pixels of the window.</param>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.ClickPlace.Area">
+            <summary>In the pixels of the window.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.ClickPlaces">
+            <summary>What can be clicked, as it was drawn the last time. What lies on something else comes later.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.Scrolled">
+            <summary>The parts that can be scrolled, in pixels. Filled while drawing.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.StartPlace">
+            <summary>Where it starts, or null for the first place.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.SkipsInner">
+            <summary>Buttons on top of something else are left out. Then the window has keys for them.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.OwnKeys">
+            <summary>What F1 says about the keys only this window has, one per line.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.PointAt(System.Object)">
+            <summary>As if the mouse was there. Null: it left.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.ScrollBy(SkiaSharp.SKPoint,System.Single)">
+            <param name="by">In pixels, positive is down.</param>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.Hint">
+            <summary>What the tooltip says about the current place.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.PressKey(System.Windows.Forms.Keys,System.Boolean)">
+            <summary>Keys only this window has. Comes before all others.</summary>
+            <param name="isByKeys">Whether the user works in here with the keyboard. Otherwise the keys are most likely meant for the patch.</param>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.TakesKeys">
+            <summary>False for a window that has its own way with the keyboard.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.Begin">
+            <summary>The keyboard goes into the window.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.EndKeys">
+            <summary>The mouse has it again, or another window.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.Stay(System.Action)">
+            <summary>Does something that may open another patch, and stays in this window.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.Find">
+            <summary>Where the current place is by now. If it is gone, the closest one takes over.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.DrawPlace(SkiaSharp.SKCanvas)">
+            <summary>After the window was drawn: a frame around the current place.</summary>
         </member>
         <member name="T:VL.PowerUps.Core.RoundButtons">
             <summary>
@@ -756,6 +821,9 @@
         </member>
         <member name="M:VL.PowerUps.Core.Sheet`1.TargetAt(System.Drawing.Point)">
             <param name="point">In the pixels of the window.</param>
+        </member>
+        <member name="P:VL.PowerUps.Core.Sheet`1.Targets">
+            <summary>In the pixels of the window.</summary>
         </member>
         <member name="M:VL.PowerUps.Core.Sheet`1.Scroll(SkiaSharp.SKRect,System.Single@,System.Func{System.Single,System.Single})">
             <summary>Draws something that may be higher than its place. It gets where to start and returns where it ended.</summary>
@@ -1270,6 +1338,9 @@
         <member name="P:VL.PowerUps.Inventory.InventoryWindow.Item.PowerUp">
             <summary>Null for the settings.</summary>
         </member>
+        <member name="M:VL.PowerUps.Inventory.InventoryWindow.Take(VL.PowerUps.Inventory.InventoryWindow.Item,System.Boolean,System.Boolean)">
+            <param name="byKeys">Goes into a window that is open, instead of closing it.</param>
+        </member>
         <member name="T:VL.PowerUps.Inventory.PixelIcons">
             <summary>Pictures of 8 x 8 pixels for the slots.</summary>
         </member>
@@ -1704,6 +1775,9 @@
         </member>
         <member name="M:VL.PowerUps.Minimap.DefinitionLabels.At(SkiaSharp.SKPoint)">
             <summary>The definition or group at that point of the map.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Minimap.DefinitionLabels.Places">
+            <summary>Those one can go into, row by row.</summary>
         </member>
         <member name="M:VL.PowerUps.Minimap.DefinitionLabels.Draw(SkiaSharp.SKCanvas,System.Func{VL.PowerUps.Minimap.PatchShapes.Definition,System.Nullable{System.ValueTuple{SkiaSharp.SKColor,System.String}}})">
             <summary>Draws those that have a time again, with its color, and the time behind the name.</summary>
@@ -3362,6 +3436,9 @@
         </member>
         <member name="M:VL.PowerUps.TabDeck.TabDeckWindow.Drop(VL.PowerUps.TabDeck.Tab,System.Drawing.Point)">
             <summary>Moves the real tab next to the one it was dropped on.</summary>
+        </member>
+        <member name="M:VL.PowerUps.TabDeck.TabDeckWindow.Shift(System.Int32)">
+            <summary>Moves the real tab past the one next to it.</summary>
         </member>
         <member name="M:VL.PowerUps.TabDeck.TabDeckWindow.HasOnlyPicture(System.Linq.IGrouping{System.String,VL.PowerUps.TabDeck.Tab},VL.PowerUps.TabDeck.TabDeckWindow.Density)">
             <summary>The headline of the document already says what it is.</summary>
