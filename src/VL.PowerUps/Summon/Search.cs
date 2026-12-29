@@ -6,18 +6,36 @@ namespace VL.PowerUps.Summon;
 /// Orders the nodes for a text. First how well the text matches, then what is usual: how often a node is used in the dictionary, how often the user took it here,
 /// and what usually comes after the node at hand. Everything it needs is prepared, so one search takes about a millisecond.
 /// </summary>
-sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDictionary<NodeName, int> after, IReadOnlyList<Filter> filters)
+sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDictionary<NodeName, int> after, IReadOnlyList<Filter> filters, Shelf shelf)
 {
     const float AsideMalus = 60;
     internal static float PopularityWeight = 4.5f; // tried out with one half of the public patches as dictionary and the other half as test
 
     public NodeKind Kind { get; set; }
 
+    /// <summary>What the last search found as well, but isn't listed: advanced, experimental and obsolete ones. The best one first.</summary>
+    public List<(NodeEntry Entry, float Score)> Aside { get; private set; } = [];
+
+    /// <summary>The words without the types, for example "blur" for "blur &gt;texture".</summary>
+    public string Words { get; private set; } = "";
+
+    readonly List<(bool IsInput, string Type)> _types = new();
+    bool _isElsewhere;
+
     /// <summary>The best one first.</summary>
-    public List<(NodeEntry Entry, float Score)> Find(string text)
+    /// <param name="isElsewhere">Only what the filters leave out.</param>
+    public List<(NodeEntry Entry, float Score)> Find(string text, bool isElsewhere = false)
     {
-        text = text.Trim().ToLowerInvariant();
-        if (text.Length == 0) return Browse();
+        _isElsewhere = isElsewhere;
+        text = Parse(text);
+        if (text.Length == 0)
+        {
+            Aside = [];
+            if (_types.Count == 0) return Browse();
+            var all = Run(_ => 1).ConvertAll(f => (f.Entry, f.Match, f.Score + (IsExactly(f.Entry) ? 40 : 0))); // Texture before TextureInput
+            all.Sort(Compare);
+            return Split(all);
+        }
         var words = text.Split([' ', '.'], StringSplitOptions.RemoveEmptyEntries);
         var found = Run(e => Match(e, text, words, false));
         // Only if hardly anything matches: maybe it is misspelled
@@ -29,45 +47,124 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
         // A name that is typed completely is meant. Then a few letters somewhere else are only in the way.
         // And a single letter is in half of all names, so there only the start of a word counts.
         if (text.Length == 1 || found.Exists(f => f.Match >= 130)) found.RemoveAll(f => f.Match < 34 || text.Length == 1 && f.Match < 40);
-        found.Sort((a, b) => b.Score != a.Score ? b.Score.CompareTo(a.Score)
+        found.Sort(Compare);
+        return Split(found);
+
+        static int Compare((NodeEntry Entry, float Match, float Score) a, (NodeEntry Entry, float Match, float Score) b) => b.Score != a.Score ? b.Score.CompareTo(a.Score)
             : a.Entry.Name.Length != b.Entry.Name.Length ? a.Entry.Name.Length.CompareTo(b.Entry.Name.Length)
-            : string.CompareOrdinal(a.Entry.Name, b.Entry.Name) is not 0 and var order ? order : string.CompareOrdinal(a.Entry.Category, b.Entry.Category));
-        return found.ConvertAll(f => (f.Entry, f.Score));
+            : string.CompareOrdinal(a.Entry.Name, b.Entry.Name) is not 0 and var order ? order : string.CompareOrdinal(a.Entry.Category, b.Entry.Category);
+    }
+
+    /// <summary>Puts those aside that aren't listed. But a name that is typed completely is meant, if there is no other one like it.</summary>
+    List<(NodeEntry Entry, float Score)> Split(List<(NodeEntry Entry, float Match, float Score)> found)
+    {
+        var isMeant = !found.Exists(f => f.Match >= 130 && IsListed(f.Entry));
+        List<(NodeEntry, float)> listed = [], aside = [];
+        foreach (var (entry, match, score) in found) (IsListed(entry) || isMeant && match >= 130 ? listed : aside).Add((entry, score));
+        Aside = aside;
+        return listed;
+    }
+
+    /// <summary>Also one that is marked as advanced, if the user took it before or gave it a star.</summary>
+    bool IsListed(NodeEntry entry) => shelf.Shown[(int)entry.Aspect] || usage.Count(entry.Id) > 0 || shelf.HasStar(entry.Id);
+
+    /// <summary>Takes out the types a node has to take or give: &lt;float and &gt;texture.</summary>
+    string Parse(string text)
+    {
+        _types.Clear();
+        text = text.Trim().ToLowerInvariant();
+        if (text.AsSpan().IndexOfAny('<', '>') >= 0)
+        {
+            var rest = new List<string>();
+            foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                if (word[0] is '<' or '>') _types.Add((word[0] == '<', "|" + word[1..]));
+                else rest.Add(word);
+            text = string.Join(' ', rest);
+        }
+        return Words = text;
     }
 
     /// <summary>Without a text: everything the filters leave, by category and name.</summary>
-    List<(NodeEntry, float)> Browse() => filters.Count == 0 ? [] : index.Entries.Where(e => e.Aside == null && IsIn(e))
-        .OrderBy(e => e.Category, StringComparer.Ordinal).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase).Select(e => (e, 0f)).ToList();
+    List<(NodeEntry, float)> Browse()
+    {
+        if (filters.Count == 0 && Kind != NodeKind.Starred) return [];
+        var all = index.Entries.Where(IsIn).OrderBy(e => e.Category, StringComparer.Ordinal).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToLookup(IsListed);
+        Aside = all[false].Select(e => (e, 0f)).ToList();
+        return all[true].Select(e => (e, 0f)).ToList();
+    }
 
     /// <summary>One step into a category: the ones below it, and the nodes that are right there. Steps with only one way on are left out.</summary>
-    public static (List<Filter> Folders, List<NodeEntry> Own, string Category) Level(List<NodeEntry> entries, string category)
+    /// <param name="library">The folders stay in it, if there is one.</param>
+    public static (List<Filter> Folders, List<NodeEntry> Own, string Category) Level(IReadOnlyCollection<NodeEntry> entries, string library, string category)
     {
         while (true)
         {
             var from = category.Length == 0 ? 0 : category.Length + 1;
             var folders = entries.Where(e => e.Category.Length > category.Length).GroupBy(e => e.Category.IndexOf('.', from) is > 0 and var end ? e.Category[..end] : e.Category)
-                .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase).Select(g => new Filter(false, g.Key) { Count = g.Count() }).ToList();
+                .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase).Select(g => new Filter(library, g.Key) { Count = g.Count() }).ToList();
             var own = entries.Where(e => e.Category.Length == category.Length).ToList();
             if (own.Count > 0 || folders.Count != 1) return (folders, own, category);
-            category = folders[0].Name;
+            category = folders[0].Category;
         }
+    }
+
+    /// <summary>One step out of a category. Empty if that was the last one, and null if there was nothing to step out of.</summary>
+    public Filter? Up(Filter filter)
+    {
+        if (filter.IsLibrary) return null;
+        var entries = index.Entries.Where(e => IsListed(e) && new Filter(filter.Library, "").Has(e)).ToList();
+        var root = filter.Library.Length > 0 ? 0 : 1; // without a library, no category at all is all nodes
+        var parts = filter.Category.Split('.');
+        for (var count = parts.Length - 1; count >= root; count--)
+        {
+            var category = string.Join('.', parts[..count]);
+            var shown = Shown(category);
+            if (shown.StartsWith(filter.Category, StringComparison.Ordinal)) continue; // it would lead right back
+            // If the ones above look the same, straight to the highest
+            while (count > root && Shown(string.Join('.', parts[..(count - 1)])) == shown) category = string.Join('.', parts[..--count]);
+            return new Filter(filter.Library, category);
+        }
+        return null;
+
+        string Shown(string category) => Level(entries.FindAll(new Filter(filter.Library, category).Has), filter.Library, category).Category;
     }
 
     /// <summary>What could take the place of a node: its versions, nodes with the same name elsewhere, then its category.</summary>
     public IEnumerable<NodeEntry> Relatives(NodeName node)
     {
         var name = BaseOf(node.Name);
-        return index.Entries.Where(e => e.Id != node && (Kind == NodeKind.All ? e.Aside == null : e.Kind == Kind) && (e.Category == node.Category || BaseOf(e.Name) == name))
+        return index.Entries.Where(e => e.Id != node && IsKind(e) && IsListed(e) && (e.Category == node.Category || BaseOf(e.Name) == name))
             .OrderByDescending(e => (BaseOf(e.Name) == name ? 2 : 0) + (e.Category == node.Category ? 1 : 0)).ThenByDescending(Bonus);
 
         static string BaseOf(string name) => name.IndexOf(" (", StringComparison.Ordinal) is > 0 and var end ? name[..end] : name;
     }
 
-    bool IsIn(NodeEntry entry)
+    bool IsKind(NodeEntry entry) => Kind == NodeKind.All || (Kind == NodeKind.Starred ? shelf.HasStar(entry.Id) : entry.Kind == Kind);
+
+    /// <summary>In one of the filters, if there are any.</summary>
+    public bool IsIn(NodeEntry entry)
     {
-        if (Kind != NodeKind.All && entry.Kind != Kind) return false;
+        if (!IsKind(entry)) return false;
+        if (filters.Count == 0) return true;
         foreach (var filter in filters)
-            if (!filter.Has(entry)) return false;
+            if (filter.Has(entry)) return !_isElsewhere;
+        return _isElsewhere;
+    }
+
+    bool IsExactly(NodeEntry entry)
+    {
+        foreach (var (isInput, type) in _types)
+        {
+            var all = isInput ? entry.Takes : entry.Gives;
+            if (!all.EndsWith(type, StringComparison.Ordinal) && !all.Contains(type + "|", StringComparison.Ordinal)) return false;
+        }
+        return true;
+    }
+
+    bool HasTypes(NodeEntry entry)
+    {
+        foreach (var (isInput, type) in _types)
+            if (!(isInput ? entry.Takes : entry.Gives).Contains(type, StringComparison.Ordinal)) return false;
         return true;
     }
 
@@ -79,8 +176,17 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
         var found = index.Filters.Where(f => !filters.Contains(f)).Select(f => (Filter: f, Match: Rate(f))).Where(f => f.Match > 0)
             .OrderByDescending(f => f.Match).ThenByDescending(f => f.Filter.IsLibrary).ThenByDescending(f => f.Filter.Count).Select(f => f.Filter).ToList();
         // The category Fuse is about the same as the library VL.Fuse
-        found.RemoveAll(f => !f.IsLibrary && found.Exists(l => l.IsLibrary && l.Name.EndsWith("." + f.Name, StringComparison.OrdinalIgnoreCase)));
-        return found.Take(2);
+        found.RemoveAll(f => !f.IsLibrary && found.Exists(l => l.IsLibrary && ("." + l.Name).EndsWith("." + f.Name, StringComparison.OrdinalIgnoreCase)));
+        return found.Take(2).Select(Inside);
+
+        // While one is in a library, its folders are meant
+        Filter Inside(Filter filter)
+        {
+            if (filters.Count != 1 || filter.IsLibrary || filters[0].Library.Length == 0) return filter;
+            var inside = filter with { Library = filters[0].Library };
+            var count = index.Entries.Count(e => !e.IsAside && inside.Has(e));
+            return count > 0 ? inside with { Count = count } : filter;
+        }
 
         int Rate(Filter filter)
         {
@@ -96,17 +202,18 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
     {
         var found = new List<(NodeEntry, float, float)>();
         foreach (var entry in index.Entries)
-            if (IsIn(entry) && match(entry) is > 0 and var score) found.Add((entry, score, score + Bonus(entry)));
+            if (IsIn(entry) && match(entry) is > 0 and var score && HasTypes(entry)) found.Add((entry, score, score + Bonus(entry)));
         return found;
     }
 
     public float Bonus(NodeEntry entry)
     {
         var bonus = PopularityWeight * MathF.Log2(1 + (habits?.Popularity(entry.Id) ?? 0)) + MathF.Min(24, 6 * MathF.Log2(1 + usage.Count(entry.Id)));
+        if (shelf.HasStar(entry.Id)) bonus += 16;
         if (after.TryGetValue(entry.Id, out var rank)) bonus += 24f / (1 + rank * 0.25f);
         if (entry.IsFavorite) bonus += 20; // vvvv's basics, like ForEach and If. They are in few patches of the dictionary.
         if (entry.Definition.IsAdaptiveLeave) bonus += 3;
-        if (entry.Aside != null) bonus -= AsideMalus;
+        if (entry.IsAside && usage.Count(entry.Id) == 0) bonus -= AsideMalus;
         return bonus;
     }
 

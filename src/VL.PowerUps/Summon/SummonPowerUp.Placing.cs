@@ -16,18 +16,31 @@ public sealed partial class SummonPowerUp
     {
         if (_surface is not { } surface) return;
         if (!_isReady) _takesSoon = goesOn;
+        if (_chosen.Count > 0)
+        {
+            PlaceAll(_chosen, false);
+            return;
+        }
         if (_current >= _rows.Count) return;
         var row = _rows[_current];
         switch (row.Kind)
         {
+            case RowKind.Title:
+                return;
+            case RowKind.Up:
+                GoBack();
+                return;
+            case RowKind.Aspect:
+                SwitchAspect(row.Aspect);
+                return;
             case RowKind.Filter:
-                AddFilter(row.Filter);
+                Enter(row.Filter);
                 return;
             case RowKind.Library:
                 AddLibrary(row.Library!);
                 return;
             case RowKind.All:
-                PlaceAll();
+                PlaceAll(Together, true);
                 return;
         }
         Try(() =>
@@ -56,6 +69,7 @@ public sealed partial class SummonPowerUp
                 (definition, name) = (resolved.Definition, entry.Name);
                 made = Maker.Node(spot, patch, canvas, _place, resolved.Reference, resolved.Definition, entry.Kind == NodeKind.Region, PlaceOf);
                 _usage!.Add(entry.Id);
+                _shelf!.Know([entry.Library]);
             }
             goesOn &= spot.Kind is not (SpotKind.Instead or SpotKind.Between or SpotKind.Before);
             Spot? next = null;
@@ -76,7 +90,7 @@ public sealed partial class SummonPowerUp
             if (goesOn && _surface != null)
             {
                 _place.Y += Math.Clamp(height, 20, 200) + 40;
-                _text = "";
+                (_last, _text) = (_text, "");
                 var current = VLSession.Instance.CurrentSolution;
                 Go(next?.In(current) ?? Spot.Free, current);
                 if (ActivePatch.Current is { } active && !active.VisibleArea.Contains(_place)) active.CenterOn(_place);
@@ -151,22 +165,31 @@ public sealed partial class SummonPowerUp
     }
 
     /// <summary>What "Place all" means. A member of a type can't do anything without one, so it is only there if the user looks at those.</summary>
-    IEnumerable<NodeEntry> Together => _kind == NodeKind.Type ? _found : _found.Where(e => e.Kind != NodeKind.Type);
+    IEnumerable<NodeEntry> Together => _kind == NodeKind.Type ? _found : _found.Where(e => e.Kind != NodeKind.Type && !e.IsAside);
 
-    /// <summary>All that is listed, in rows like a text, one block for each category.</summary>
-    void PlaceAll() => Try(() =>
+    /// <summary>Marks a node, to place it together with others. It stays marked while one looks for the next.</summary>
+    void Choose(int row)
+    {
+        if (row < 0 || row >= _rows.Count || _rows[row].Entry is not { } entry || _spot.Kind != SpotKind.Free) return;
+        if (_chosen.RemoveAll(e => e.Id == entry.Id) == 0 && _chosen.Count < MaxAtOnce) _chosen.Add(entry);
+        _surface?.Invalidate();
+    }
+
+    /// <summary>In rows like a text.</summary>
+    /// <param name="isSorted">One block for each category, otherwise in the given order.</param>
+    void PlaceAll(IEnumerable<NodeEntry> nodes, bool isSorted) => Try(() =>
     {
         const float RowWidth = 900, Gap = 20, RowGap = 41;
         if (_surface is not { } surface || VLSession.Instance?.CurrentSolution is not { } solution) return;
-        var entries = Together.OrderBy(e => e.Category, StringComparer.Ordinal).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        var entries = isSorted ? nodes.OrderBy(e => e.Category, StringComparer.Ordinal).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList() : nodes.ToList();
         var (x, y, height, count, category) = (0f, 0f, 0f, 0, (string?)null);
         foreach (var entry in entries)
         {
             var patch = solution.GetNewElement(_patch!);
             if (Resolve(entry, patch) is not { } resolved) continue;
-            if (x > RowWidth || category != null && category != entry.Category)
+            if (x > RowWidth || isSorted && category != null && category != entry.Category)
             {
-                y += height + RowGap + (category != entry.Category ? RowGap : 0);
+                y += height + RowGap + (isSorted && category != entry.Category ? RowGap : 0);
                 (x, height) = (0, 0);
             }
             category = entry.Category;
@@ -176,6 +199,7 @@ public sealed partial class SummonPowerUp
             height = Math.Max(height, bounds.Size.Height);
             solution = made.Solution;
             count++;
+            if (!isSorted) _usage!.Add(entry.Id);
         }
         if (count == 0) return;
         Close();
@@ -186,35 +210,44 @@ public sealed partial class SummonPowerUp
     static float WidthOf(INodeDefinitionSymbol definition) =>
         Math.Max(definition.Name.NamePart.Length * 6 + 16, Math.Max(definition.Inputs.Count(Spot.IsShown), definition.Outputs.Count(Spot.IsShown)) * 20 - 15);
 
+    string? _asked; // the library that Enter would download now
+
     /// <summary>The document uses the library from then on, and the list stays in it.</summary>
-    async void AddLibrary(string library)
+    async void AddLibrary(Library library)
     {
         if (_surface is not { } surface || _isAdding || _patch is not { } patch) return;
-        _isAdding = true;
-        Say($"adding {library}\u2026");
+        if (!library.IsInstalled && _asked != library.Id)
+        {
+            // Nothing comes from the internet by accident
+            _asked = library.Id;
+            surface.Invalidate();
+            return;
+        }
+        (_isAdding, _asked) = (true, null);
+        Say($"{(library.IsInstalled ? "adding" : "downloading")} {library.Id}\u2026");
         string? problem = null;
         try
         {
-            await Libraries.Add(patch.Document, library);
+            await Libraries.Add(patch.Document, library.Id);
+            if (Libraries.NeedsRestart) problem = $"{library.Id} is there after a restart of vvvv";
         }
         catch (Exception e)
         {
             Trace.TraceError($"VL.PowerUps, Summon: {e}");
-            problem = $"{library} couldn't be added";
+            problem = $"{library.Id} couldn't be added";
         }
         _isAdding = false;
         if (_surface != surface || VLSession.Instance?.CurrentSolution is not { } solution || solution.GetNewElement(patch) is not { } now) return; // closed meanwhile
+        ReadLibraries(now.Document);
         if (problem != null)
         {
             Say(problem);
             return;
         }
-        _libraries = Libraries.Missing(now.Document);
         _text = "";
+        _shelf!.Enter(new Filter(library.Id, ""));
+        _shelf.Know([library.Id]);
         if (_spot.In(solution) is { } spot) Go(spot, solution);
-        _before.Push(_filters.ToArray());
-        _filters.Clear();
-        _filters.Add(new Filter(true, library));
         surface.Invalidate();
     }
 

@@ -328,7 +328,8 @@ Press <kbd>Tab</kbd> in a patch, type, press <kbd>Enter</kbd>. What is chosen sh
 | `input Speed` `output Result` `pad Position` | A pin or pad with that name. |
 | `node Foo` `process Foo` `class Foo` `record Foo` | A new definition. `node` also places one of it. |
 | `// text`, or a web address | A comment. |
-| `fuse` | A library, see below. If it is installed but not in the document, it can be added. |
+| `fuse` | A library, see below. If the document doesn't use it yet, it can be added. |
+| `>texture` `<spread blur` | Only nodes with an output (`>`) or an input (`<`) of that type, alone or with a name. |
 
 **Keys:**
 
@@ -338,21 +339,31 @@ Press <kbd>Tab</kbd> in a patch, type, press <kbd>Enter</kbd>. What is chosen sh
 | <kbd>Shift</kbd>+<kbd>Enter</kbd> | Takes it and goes on: the next node is connected to this one. |
 | <kbd>Ctrl</kbd>+<kbd>1</kbd> to <kbd>9</kbd> | Takes that line. Hold <kbd>Ctrl</kbd> to see the numbers. |
 | <kbd>Tab</kbd> | Goes into the library or category that is offered. |
-| <kbd>←</kbd> <kbd>→</kbd> | All, Process, Operation, Type, Region, New. A type is a class, record or interface, these are its members. New is everything that is no node. |
+| <kbd>Ctrl</kbd>+<kbd>D</kbd>, or a click on the star | Makes the node a favorite, or not any more. |
+| <kbd>Ctrl</kbd>+<kbd>Space</kbd>, or <kbd>Ctrl</kbd>+click | Chooses several nodes, also from different searches. <kbd>Enter</kbd> then places them all in a row. |
+| <kbd>Alt</kbd>+<kbd>1</kbd> to <kbd>9</kbd> | Switches a label on or off. Hold <kbd>Alt</kbd> to see the numbers. |
+| <kbd>Alt</kbd>+<kbd>0</kbd> | All labels off, and back on again. |
+| <kbd>Ctrl</kbd>+<kbd>F</kbd> | More filters: advanced, experimental and obsolete nodes, and types of pins. |
+| <kbd>↑</kbd> in the empty field | Brings back what you typed the last time. |
+| <kbd>←</kbd> <kbd>→</kbd> | All, ★, Process, Operation, Type, Region, New. A type is a class, record or interface, these are its members. New is everything that is no node. |
 | <kbd>Backspace</kbd> in the empty field | One step back. |
 | <kbd>F1</kbd> | Opens the help patch of the node. |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Opens vvvv's node browser with the same text. |
 | <kbd>Esc</kbd> | Closes it. |
 
 - **Instead of vvvv's node browser**: switch on **Use it instead of vvvv's node browser** in the options. Then a double-click on an empty place, a link or a node opens it too, and so does typing with a link in the hand. Double-clicks on IO boxes and with the right button stay with vvvv. It's off at first.
-- **Only one library**: type `fuse` and press <kbd>Enter</kbd>. From then on it only finds nodes of VL.Fuse, until you remove the filter or close vvvv.
-- **Look around**: a library or category lists what is in it, step by step like folders. The category is forgotten when it closes.
-- **All nodes of a category**: inside a category, the first line is **Place all**. It puts them into the patch in rows, one block for each category below it, at most 200. One undo takes them back. They run as soon as they are placed, so be careful with nodes that write files or open devices. Members of types are only included when you look at **Type**.
-- **The order** comes from how well the text fits, how often a node is used in the dictionary of [Combo](#combo), and how often you took it here. Advanced, experimental and obsolete nodes come last, and pale.
+- **Labels**: type `fuse` and press <kbd>Enter</kbd>, and it only looks in VL.Fuse. The library leaves a label below the field. Click it to switch it off and on, with its × you remove it. Several labels that are on add up. Go into a folder and the label goes along, so the next time you start where you left off. If you'd rather start with all nodes, choose that under **It opens** in the options. Up to six labels are kept, also when vvvv closes. A document that doesn't use the library doesn't show its label.
+- **Nothing gets lost behind a label**: what fits but isn't in it comes below, under **Elsewhere**.
+- **Favorites**: nodes with a star come first before you type, higher in a search, and the ★ tab lists only them.
+- **Advanced, experimental and obsolete nodes** are hidden at first, as in vvvv. That's more than half of all nodes. The last lines of the list tell how many there are, and switch them on. They are listed anyway if little else is found, if you typed the whole name, or if you took one before.
+- **Look around**: a library or category lists what is in it, step by step like folders.
+- **New libraries**: when a library arrives, its nodes are in the list at once, even while it is open. It is on top with the mark **new** until you use it. Installed libraries the document doesn't use come below, and <kbd>Enter</kbd> adds one. Those that aren't installed are listed last when you type their name, and are only downloaded from nuget.org after a second <kbd>Enter</kbd>. The order of its nodes comes from their names, and from what you take. What usually follows them comes from the dictionary of [Combo](#combo), which only changes when someone adds patches to it.
+- **All nodes of a category**: inside a category, the first line is **Place all**. It puts them into the patch in rows, one block for each category below it, at most 200, without the advanced ones. One undo takes them back. They run as soon as they are placed, so be careful with nodes that write files or open devices. Members of types are only included when you look at **Type**.
+- **The order** comes from how well the text fits, how often a node is used in the dictionary of [Combo](#combo), and how often you took it here.
 - **Before you type** it shows what usually comes next, and what you took lately.
 - **In a patch that only holds definitions** it only offers new definitions, groups and the like.
 - **What it can't do**: choosing between overloads of a node. It takes the one vvvv would take, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> lets you choose.
-- What you took is counted in `Documents\vvvv\gamma\VL.PowerUps.summon.json`: names of nodes, how often and when. Delete the file to start over.
+- What you took is counted in `Documents\vvvv\gamma\VL.PowerUps.summon.json`: names of nodes, how often and when. Labels, stars and filters are in `VL.PowerUps.summon.view.json` next to it. Delete a file to start over.
 
 A search mostly takes 1 to 4 ms with 13,000 nodes (CoreLib, Skia, Stride and Fuse), and up to about 20 ms with a link, because then it checks types. The nodes are read once, in the background when you open it for the first time, which takes about a second. After that only what you edit is read again. While it is closed, it only looks at which key was pressed.
 

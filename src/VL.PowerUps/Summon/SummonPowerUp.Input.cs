@@ -22,20 +22,16 @@ public sealed partial class SummonPowerUp
         {
             case WM_KEYDOWN or WM_SYSKEYDOWN:
                 return Press(ref m);
-            case WM_KEYUP:
-                if ((Keys)(int)m.WParam == Keys.ControlKey) surface.Invalidate(); // the numbers go
-                return (Keys)(int)m.WParam is not (Keys.ShiftKey or Keys.ControlKey or Keys.Menu);
+            case WM_KEYUP or WM_SYSKEYUP:
+                if ((Keys)(int)m.WParam is Keys.ControlKey or Keys.Menu) surface.Invalidate(); // the numbers go
+                return (Keys)(int)m.WParam is not (Keys.ShiftKey or Keys.ControlKey); // Alt alone would open the menu
             case WM_CHAR:
                 if ((char)m.WParam is >= ' ' and not '\x7f' and var letter) SetText(_text + letter);
                 return true;
-            case WM_DEADCHAR:
+            case WM_DEADCHAR or WM_SYSCHAR:
                 return true;
             case WM_MOUSEMOVE:
-                if (RowAt(m) is var row and >= 0 && row != _current)
-                {
-                    _current = row;
-                    surface.Invalidate();
-                }
+                Hover(m);
                 return true;
             case WM_LBUTTONDOWN:
                 _isPressed = true;
@@ -89,17 +85,36 @@ public sealed partial class SummonPowerUp
     /// <summary>While a link is drawn, vvvv has a use for these.</summary>
     static bool IsShortcut(in Message m) => (KeyOf(m) & Keys.KeyCode) == Keys.Space || (KeyOf(m) & (Keys.Control | Keys.Alt)) is Keys.Control or Keys.Alt;
 
+    Point _mouse = new(-1, -1);
+
+    void Hover(in Message m)
+    {
+        // Windows sends this without a move as well, for example when something was drawn. Then the choice made with the keys stays.
+        var mouse = new Point((short)(m.LParam & 0xFFFF), (short)(m.LParam >> 16 & 0xFFFF));
+        if (mouse == _mouse) return;
+        _mouse = mouse;
+        var place = PlaceOf(m);
+        var hovered = _areas.Find(a => a.Box.Contains(place)) is { Hint: not null } area ? area.Key : null;
+        if (hovered != _hovered)
+        {
+            _hovered = hovered;
+            _surface!.Invalidate();
+        }
+        if (RowAt(m) is not (var row and >= 0) || row == _current) return;
+        (_current, _asked) = (row, null);
+        _surface!.Invalidate();
+    }
+
     void Click(in Message m)
     {
         var place = PlaceOf(m);
-        if (RowAt(m) is var clicked and >= 0)
+        if (_areas.Find(a => a.Box.Contains(place)) is { Run: { } run }) run();
+        else if (RowAt(m) is var clicked and >= 0)
         {
-            _current = clicked;
-            if (_switch.Contains(place)) SwitchSpread();
+            if (clicked != _current) (_current, _asked) = (clicked, null);
+            if (Control.ModifierKeys == Keys.Control) Choose(clicked);
             else Take(Control.ModifierKeys == Keys.Shift);
         }
-        else if (KindAt(place) is { } kind) Show(kind);
-        else if (_chips.Contains(place)) GoBack();
         else if (!_box.Contains(place)) Close();
     }
 
@@ -119,7 +134,11 @@ public sealed partial class SummonPowerUp
             case Keys.Shift | Keys.Enter: Take(true); return true;
             case Keys.Control | Keys.Enter: HandOver(); return true;
             case Keys.F1: Help(); return true;
-            case Keys.Up: Move(-1); return true;
+            case Keys.Up:
+                // At the top it brings back what was typed the last time, as in a terminal
+                if (_text.Length == 0 && _last.Length > 0 && !isRepeated && _rows.FindIndex(r => r.Kind is not (RowKind.Title or RowKind.Up or RowKind.All)) is var top && (top < 0 || _current <= top)) SetText(_last);
+                else Move(-1);
+                return true;
             case Keys.Down: Move(1); return true;
             case Keys.Left: Step(-1); return true;
             case Keys.Right: Step(1); return true;
@@ -130,8 +149,8 @@ public sealed partial class SummonPowerUp
             case Keys.Tab:
                 if (isRepeated) return true; // still held from opening it
                 if (_current < _rows.Count && _rows[_current] is { Thing.CanBeSpread: true }) SwitchSpread();
-                else if (_current < _rows.Count && _rows[_current].Kind == RowKind.Filter) AddFilter(_rows[_current].Filter);
-                else if (_text.Length > 0 && _rows.FindIndex(r => r.Kind == RowKind.Filter) is var filter and >= 0) AddFilter(_rows[filter].Filter);
+                else if (_current < _rows.Count && _rows[_current].Kind == RowKind.Filter) Enter(_rows[_current].Filter);
+                else if (_text.Length > 0 && _rows.FindIndex(r => r.Kind == RowKind.Filter) is var filter and >= 0) Enter(_rows[filter].Filter);
                 else if (_text.Length == 0) Close();
                 return true;
             case Keys.Back:
@@ -139,21 +158,33 @@ public sealed partial class SummonPowerUp
                 else if (!isRepeated) GoBack();
                 return true;
             case Keys.Control | Keys.Back: SetText(""); return true;
+            case Keys.Control | Keys.D: SwitchStar(_current < _rows.Count ? _rows[_current].Entry : null); return true;
+            case Keys.Control | Keys.F: SwitchFilters(); return true;
+            case Keys.Control | Keys.Space: Choose(_current); return true;
+            case Keys.Alt | Keys.D0: SwitchLabels(); return true;
             case Keys.Control | Keys.V:
                 if (System.Windows.Forms.Clipboard.ContainsText()) SetText(_text + System.Windows.Forms.Clipboard.GetText().Split('\n')[0].Trim());
                 return true;
         }
         if ((keys & Keys.KeyCode) is Keys.ShiftKey or Keys.ControlKey or Keys.Menu)
         {
-            if (!isRepeated && (keys & Keys.KeyCode) == Keys.ControlKey) _surface!.Invalidate(); // the numbers appear
-            return false;
+            if (!isRepeated && (keys & Keys.KeyCode) is Keys.ControlKey or Keys.Menu) _surface!.Invalidate(); // the numbers appear
+            return (keys & Keys.KeyCode) == Keys.Menu;
         }
-        if ((keys & ~Keys.KeyCode) == Keys.Control && (keys & Keys.KeyCode) is >= Keys.D1 and <= Keys.D9 and var digit)
+        if ((keys & Keys.KeyCode) is >= Keys.D1 and <= Keys.D9 and var digit && (keys & ~Keys.KeyCode) is Keys.Control or Keys.Alt)
         {
-            if (_first + (digit - Keys.D1) is var numbered && digit - Keys.D1 < _visible && numbered < _rows.Count)
+            var index = digit - Keys.D1;
+            if ((keys & Keys.Alt) != 0)
             {
-                _current = numbered;
+                if (index < _labels.Count && !isRepeated) SwitchLabel(_labels[index]);
+                return true;
+            }
+            for (var row = _first; row < Math.Min(_rows.Count, _first + _visible); row++)
+            {
+                if (_rows[row].Kind == RowKind.Title || index-- > 0) continue;
+                _current = row;
                 Take(false);
+                break;
             }
             return true;
         }
@@ -191,8 +222,8 @@ public sealed partial class SummonPowerUp
 
     void Scroll(int by)
     {
-        _first = Math.Clamp(_first + by, 0, Math.Max(0, _rows.Count - Shown));
-        _current = Math.Clamp(_current, _first, Math.Max(_first, Math.Min(_rows.Count, _first + Shown) - 1));
+        _first = Math.Clamp(_first + by, 0, Math.Max(0, _rows.Count - _visible));
+        Select(Math.Clamp(_current, _first, Math.Max(_first, Math.Min(_rows.Count, _first + _visible) - 1)));
         _surface?.Invalidate();
     }
 
@@ -204,18 +235,11 @@ public sealed partial class SummonPowerUp
     {
         var place = PlaceOf(m);
         if (!_box.Contains(place)) return -1;
-        var row = (int)MathF.Floor((place.Y - _box.Top - HeadHeight) / RowHeight);
-        return row >= 0 && row < _visible && _first + row < _rows.Count ? _first + row : -1;
+        var row = (int)MathF.Floor((place.Y - _box.Top - _head) / RowHeight);
+        return row >= 0 && row < _visible && _first + row < _rows.Count && _rows[_first + row].Kind != RowKind.Title ? _first + row : -1;
     }
 
-    NodeKind? KindAt(SKPoint place)
-    {
-        if (!_box.Contains(place) || place.Y < _box.Top + FieldHeight || place.Y > _box.Top + HeadHeight) return null;
-        var at = Array.FindIndex(_kindEnds, end => place.X < end);
-        return at < 0 ? null : s_kinds[at];
-    }
-
-    const int WM_NCLBUTTONDOWN = 0xA1, WM_KEYDOWN = 0x100, WM_KEYUP = 0x101, WM_CHAR = 0x102, WM_DEADCHAR = 0x103, WM_SYSKEYDOWN = 0x104, WM_MOUSEMOVE = 0x200, WM_LBUTTONDOWN = 0x201,
+    const int WM_NCLBUTTONDOWN = 0xA1, WM_KEYDOWN = 0x100, WM_KEYUP = 0x101, WM_CHAR = 0x102, WM_DEADCHAR = 0x103, WM_SYSKEYDOWN = 0x104, WM_SYSKEYUP = 0x105, WM_SYSCHAR = 0x106, WM_MOUSEMOVE = 0x200, WM_LBUTTONDOWN = 0x201,
         WM_LBUTTONUP = 0x202, WM_LBUTTONDBLCLK = 0x203, WM_RBUTTONDOWN = 0x204, WM_RBUTTONUP = 0x205, WM_MOUSEWHEEL = 0x20A;
 
     static nint At(Point place) => (place.Y << 16) | (place.X & 0xFFFF);

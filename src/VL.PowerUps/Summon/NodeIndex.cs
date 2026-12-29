@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using VL.Core;
 using VL.Lang.Symbols;
@@ -7,7 +8,10 @@ using VL.PowerUps.Combo;
 namespace VL.PowerUps.Summon;
 
 /// <summary>What a node is. A type is a class, record or interface, and the node one of its members. New is everything that is no node, see <see cref="Thing"/>.</summary>
-enum NodeKind { All, Process, Operation, Type, Region, New }
+enum NodeKind { All, Starred, Process, Operation, Type, Region, New }
+
+/// <summary>What vvvv calls aspects: how its author marked a node.</summary>
+enum Aspect { None, Advanced, Experimental, Obsolete }
 
 /// <summary>One node to choose. Its overloads are one entry.</summary>
 sealed class NodeEntry
@@ -27,8 +31,9 @@ sealed class NodeEntry
     public string Initials { get; }
     /// <summary>Where the words start.</summary>
     public ulong Starts { get; }
-    /// <summary>Why vvvv hides it at first: advanced, experimental or obsolete. Null for most.</summary>
-    public string? Aside { get; }
+    /// <summary>vvvv hides all but None at first.</summary>
+    public Aspect Aspect { get; }
+    public bool IsAside => Aspect != Aspect.None;
     /// <summary>Only for the document it is in, and its friends.</summary>
     public bool IsInternal { get; }
     public bool IsFavorite { get; }
@@ -39,7 +44,7 @@ sealed class NodeEntry
     {
         (Definition, Id, Lower, BaseLength, Segments, Tags) = (other.Definition, other.Id, other.Lower, other.BaseLength, other.Segments, other.Tags);
         (Library, Kind) = (other.Library, other.Kind);
-        (Initials, Starts, Aside, IsInternal, IsFavorite, Variants) = (other.Initials, other.Starts, other.Aside, other.IsInternal, other.IsFavorite, variants);
+        (Initials, Starts, Aspect, IsInternal, IsFavorite, Variants) = (other.Initials, other.Starts, other.Aspect, other.IsInternal, other.IsFavorite, variants);
     }
 
     public NodeEntry(INodeDefinitionSymbol definition, string category, string library)
@@ -65,7 +70,7 @@ sealed class NodeEntry
         }
         Initials = initials;
         var smell = definition.Smell;
-        Aside = smell.IsLegacy() ? "obsolete" : smell.IsExperimental() ? "experimental" : smell.IsAdvanced() ? "advanced" : null;
+        Aspect = smell.IsLegacy() ? Aspect.Obsolete : smell.IsExperimental() ? Aspect.Experimental : smell.IsAdvanced() ? Aspect.Advanced : Aspect.None;
         IsInternal = smell.IsInternal();
         IsFavorite = definition.FavorInNodeBrowser;
         Variants = 1;
@@ -75,19 +80,33 @@ sealed class NodeEntry
             : NodeKind.Operation;
     }
 
+    // Read when someone looks for a type for the first time
+    string? _takes, _gives;
+    /// <summary>The types of its inputs, in lower case, each one with a | in front.</summary>
+    public string Takes => _takes ??= TypesOf(Definition.Inputs);
+    public string Gives => _gives ??= TypesOf(Definition.Outputs);
+
+    static string TypesOf(ImmutableArray<IPinDefinitionSymbol> pins) => string.Concat(pins.Where(Spot.IsShown).Select(p => "|" + SummonPowerUp.NameOf(p.Type))).ToLowerInvariant();
+
     public NodeEntry With(int variants) => new(this, variants);
 }
 
-/// <summary>Only what is in a library, or in a category and those below it.</summary>
-readonly record struct Filter(bool IsLibrary, string Name)
+/// <summary>Only what is in a library, in a category and those below it, or in both.</summary>
+readonly record struct Filter(string Library, string Category)
 {
     public int Count { get; init; }
 
-    public bool Has(NodeEntry entry) => IsLibrary ? entry.Library == Name
-        : entry.Category.StartsWith(Name, StringComparison.Ordinal) && (entry.Category.Length == Name.Length || entry.Category[Name.Length] == '.');
+    public bool IsLibrary => Category.Length == 0;
+    public string Name => IsLibrary ? Library : Category;
 
-    public bool Equals(Filter other) => IsLibrary == other.IsLibrary && Name == other.Name;
-    public override int GetHashCode() => HashCode.Combine(IsLibrary, Name);
+    public bool Has(NodeEntry entry) => (Library.Length == 0 || entry.Library == Library) && IsBelow(entry.Category);
+    public bool Contains(Filter other) => (Library.Length == 0 || other.Library == Library) && IsBelow(other.Category);
+
+    bool IsBelow(string category) => Category.Length == 0
+        || category.StartsWith(Category, StringComparison.Ordinal) && (category.Length == Category.Length || category[Category.Length] == '.');
+
+    public bool Equals(Filter other) => Library == other.Library && Category == other.Category;
+    public override int GetHashCode() => HashCode.Combine(Library, Category);
 }
 
 /// <summary>
@@ -108,8 +127,21 @@ sealed class NodeIndex
     Filter[]? _filters;
 
     /// <summary>All libraries and categories one can stay in. The large ones first.</summary>
-    public IReadOnlyList<Filter> Filters => _filters ??= Entries.Where(e => e.Aside == null).SelectMany(e => Parents(e.Category).Select(c => new Filter(false, c)).Prepend(new Filter(true, e.Library)))
+    public IReadOnlyList<Filter> Filters => _filters ??= Entries.Where(e => !e.IsAside).SelectMany(e => Parents(e.Category).Select(c => new Filter("", c)).Prepend(new Filter(e.Library, "")))
         .GroupBy(f => f).OrderByDescending(g => g.Key.IsLibrary).ThenByDescending(g => g.Count()).Select(g => g.Key with { Count = g.Count() }).ToArray();
+
+    int[]? _aspects;
+    /// <summary>How many there are of each <see cref="Aspect"/>.</summary>
+    public int[] Aspects
+    {
+        get
+        {
+            if (_aspects != null) return _aspects;
+            var counts = new int[Enum.GetValues<Aspect>().Length];
+            foreach (var entry in Entries) counts[(int)entry.Aspect]++;
+            return _aspects = counts;
+        }
+    }
 
     static IEnumerable<string> Parents(string category)
     {
@@ -147,7 +179,7 @@ sealed class NodeIndex
                 if (entry.IsInternal && !isFriend) continue;
                 // The one that isn't hidden stands for all of them
                 _byName[entry.Id] = !_byName.TryGetValue(entry.Id, out var known) ? entry
-                    : (known.Aside != null && entry.Aside == null ? entry : known).With(known.Variants + entry.Variants);
+                    : (known.IsAside && !entry.IsAside ? entry : known).With(known.Variants + entry.Variants);
             }
         Entries = _byName.Values.ToArray();
     }

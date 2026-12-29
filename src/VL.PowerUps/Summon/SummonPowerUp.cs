@@ -17,18 +17,13 @@ namespace VL.PowerUps.Summon;
 [ProcessNode(Name = "Summon")]
 public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
 {
-    const int MaxRows = 11, MaxTried = 1500, MaxFitting = 100, MaxAtOnce = 200;
+    const int MaxRows = 12, MaxAtOnce = 200;
 
     internal static readonly KeyShortcut OpenKey = KeyShortcut.Define("Summon.Open", "Summon", "Type a node", Keys.Tab);
 
     internal static SummonPowerUp? Instance { get; private set; }
 
-    enum RowKind { Node, Thing, Filter, Library, All }
-    readonly record struct Row(RowKind Kind, NodeEntry? Entry = null, Filter Filter = default, string? Note = null, Thing? Thing = null, string? Library = null);
-
     readonly PatchSelection _selection = new();
-    readonly List<Filter> _filters = new(); // a library stays when it closes
-    readonly Stack<Filter[]> _before = new(); // the filters one had, to go back
     Usage? _usage;
 
     SkiaControl? _surface; // null: closed
@@ -43,13 +38,13 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
     NodeIndex? _index;
     Search? _search;
     List<Thing> _things = [];
-    List<string> _libraries = []; // installed, but not used by the document
+    List<Library> _libraries = []; // not used by the document
+    string _own = ""; // the document itself, as a library
+    string _last = ""; // what was typed the last time
+    readonly List<NodeEntry> _chosen = new(); // to be placed together
     string? _above; // the node whose usual followers come first
     NodeName? _aboveName;
     List<NodeName> _following = [];
-    List<NodeEntry> _found = [];
-    readonly List<Row> _rows = new();
-    int _current, _first;
     bool _isFiltering, _isReady;
     string? _message;
 
@@ -68,6 +63,7 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
         if (_surface is not { } surface) return;
         if (surface.IsDisposed || !surface.Focused || ActivePatch.Current?.Control != surface || PendingLink.Current?.Handler != _handler) Close();
         else if (!_isReady) Prepare();
+        else if (++_frames % 30 == 0) LookForChanges();
     }
 
     /// <summary>vvvv edits labels and values in the same window, then the key belongs to the text.</summary>
@@ -82,10 +78,14 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
         Close();
         (_surface, _patch, _canvas, _place) = (surface, patch, canvas, at);
         _handler = PendingLink.Current?.Handler;
+        _mouse = place;
         _text = "";
         _usage ??= new();
+        _shelf ??= new();
+        foreach (var label in _shelf.Labels.Where(_ => Options.StartsOver.Value == "all")) _shelf.Switch(label, false);
         _learning = Habits.Get();
-        _libraries = Libraries.Missing(patch.Document);
+        _own = Path.GetFileNameWithoutExtension(patch.Document.FilePath ?? "");
+        ReadLibraries(patch.Document);
         var node = Go(spot ?? (patch.IsDataflow ? Spot.At(active, canvas, at) : Spot.Free), solution);
         if (node == null && spot == null && patch.IsDataflow)
         {
@@ -110,6 +110,7 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
         _kind = patch.IsDataflow ? NodeKind.All : NodeKind.New;
         var scope = patch.GetResolver().Scope;
         _reading = patch.IsDataflow ? Task.Run(() => NodeIndex.Of(scope)) : null;
+        _seen = solution;
         (_above, _aboveName) = (null, null);
         var node = spot.Kind is SpotKind.After or SpotKind.Between && spot.Source is Pin { ParentNode: { IsAnyDefinition: false } before } ? before : null;
         if (node != null) SetAbove(node);
@@ -143,12 +144,14 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
     {
         if (_surface is not { } surface) return;
         surface.OnRender -= Render;
+        if (_text.Length > 0) _last = _text;
         if (!surface.IsDisposed) surface.Invalidate();
         (_surface, _patch, _canvas, _handler, _search, _index, _reading, _spot, _isPressed, _isReady) = (null, null, null, null, null, null, null, Spot.Free, false, false);
-        // To stay in a library is a way to work. A category was meant for this time.
-        _filters.RemoveAll(f => !f.IsLibrary);
-        _before.Clear();
-        if (_filters.Count > 0) _before.Push([]);
+        _shelf?.Save();
+        _resting.Clear();
+        _chosen.Clear();
+        _areas.Clear();
+        _hovered = null;
         _rows.Clear();
         _found = [];
         _things = [];
@@ -173,174 +176,53 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
             if (habits != null && _aboveName is { } above)
                 foreach (var move in habits.After(above).OrderByDescending(m => _spot.Source != null && m.Output == _spot.Source.Name)) after.TryAdd(move.Node, after.Count);
             _following = after.OrderBy(a => a.Value).Select(a => a.Key).ToList();
-            _search = new Search(_index, habits, _usage!, after, _filters) { Kind = _kind };
+            ReadLabels();
+            _search = new Search(_index, habits, _usage!, after, _filters, _shelf!) { Kind = _kind };
+            if (!_shelf!.KnowsLibraries) _shelf.Know(_index.Filters.Where(f => f.IsLibrary).Select(f => f.Library).Concat(_libraries.Where(l => l.IsInstalled).Select(l => l.Id)));
         }
         Refresh();
         if (_takesSoon is { } goesOn) Take(goesOn);
         _takesSoon = null;
     }
 
-    // ---- The list
+    // ---- While it is open, a library can arrive, or vvvv is done with compiling one
 
-    void Refresh()
+    Solution? _seen;
+    int _installed, _frames;
+
+    void ReadLibraries(Document document)
     {
-        if (!_isReady) return;
-        (_current, _first) = (0, 0);
-        _rows.Clear();
-        _found = [];
-        var text = _text.Trim();
-        if (text.Length > 0) Search(text);
-        else if (_kind == NodeKind.New) _rows.AddRange(_things.Select(t => new Row(RowKind.Thing, Thing: t)));
-        else if (_filters.Count > 0 && (_spot.Kind != SpotKind.Instead || _filters.Exists(f => !f.IsLibrary))) Browse(); // the other versions of a node are what one looks for first
-        else Suggest();
-        if (_spot.Kind == SpotKind.Free && _filters.Exists(f => !f.IsLibrary) && Together.Count() is > 1 and <= MaxAtOnce)
-        {
-            _rows.Insert(0, new Row(RowKind.All));
-            _current = _rows.Count > 1 ? 1 : 0; // seen, but not what Enter takes
-        }
-        _surface?.Invalidate();
+        _libraries = Libraries.Missing(document);
+        _installed = Libraries.InstalledCount;
     }
 
-    /// <summary>Nothing typed yet.</summary>
-    void Suggest()
+    void LookForChanges()
     {
-        if (_search == null) return;
-        if (_spot.Node is { } old)
+        if (_isAdding || VLSession.Instance?.CurrentSolution is not { } solution) return;
+        if (_look is { IsCompleted: true } look)
         {
-            // Its other versions first, then what else there is of its kind
-            var name = ComboPowerUp.NameOf(old);
-            foreach (var entry in _search.Relatives(name).Take(40)) _rows.Add(new Row(RowKind.Node, entry, Note: entry.Category == name.Category ? "" : null));
+            _look = null;
+            if (look.IsCompletedSuccessfully && look.Result != _index && _patch is { IsDataflow: true })
+            {
+                // Like opening it again, but the text and the place in the list stay
+                var current = _current;
+                (_reading, _isReady) = (look, false);
+                Prepare();
+                Select(current);
+            }
             return;
         }
-        foreach (var (names, note) in new[] { (_following, $"often after {_above}"), (_usage!.Recent.ToList(), "recent") })
-        {
-            var count = 0;
-            foreach (var name in names)
-            {
-                if (count == 5) break;
-                if (_index!.Find(name) is not { } entry || _rows.Exists(r => r.Entry == entry) || _kind != NodeKind.All && entry.Kind != _kind || _spot.PinsFor(entry) == null) continue;
-                _rows.Add(new Row(RowKind.Node, entry, Note: note));
-                count++;
-            }
-        }
-        if (_kind != NodeKind.All) return;
-        if (_spot.Kind != SpotKind.Free && _things.Count > 0) _rows.Add(new Row(RowKind.Thing, Thing: _things[0]));
-        _rows.AddRange(_index!.Filters.Where(f => f.IsLibrary && f.Count > 1).Select(f => new Row(RowKind.Filter, Filter: f)));
+        var isOther = Libraries.InstalledCount != _installed;
+        if (!isOther && ReferenceEquals(solution, _seen) || _look != null) return;
+        _seen = solution;
+        if (solution.GetNewElement(_patch!) is not { } patch) return;
+        ReadLibraries(patch.Document);
+        var scope = patch.GetResolver().Scope;
+        if (patch.IsDataflow) _look = Task.Run(() => NodeIndex.Of(scope));
+        if (isOther && _text.Length == 0 && _current == 0) Refresh();
     }
 
-    /// <summary>What is in the library or category: the next categories, then its own nodes.</summary>
-    void Browse()
-    {
-        if (_search == null) return;
-        _found = _search.Find("").ConvertAll(f => f.Entry);
-        var (folders, own, category) = Summon.Search.Level(_found, _filters.Find(f => !f.IsLibrary).Name ?? "");
-        _rows.AddRange(folders.Select(f => new Row(RowKind.Filter, Filter: f, Note: category.Length > 0 && f.Name.Length > category.Length ? f.Name[(category.Length + 1)..] : f.Name)));
-        _rows.AddRange(own.Where(e => _spot.PinsFor(e) != null).Select(e => new Row(RowKind.Node, e, Note: "")));
-    }
-
-    void Search(string text)
-    {
-        var found = _search?.Find(text) ?? [];
-        if (_spot.Kind is not (SpotKind.Free or SpotKind.Instead)) found = Fitting(found);
-        _found = found.ConvertAll(f => f.Entry);
-        var things = _kind is NodeKind.All or NodeKind.New && _filters.Count == 0 ? Things.Find(_things, text).OrderByDescending(t => t.Score).ToList() : [];
-        // Two lists, both with the best one first
-        var next = 0;
-        foreach (var (entry, score) in found)
-        {
-            while (next < things.Count && things[next].Score > score) Add(things[next++].Thing);
-            if (things is not [{ Score: > 300 }, ..] || entry.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase)) _rows.Add(new Row(RowKind.Node, entry)); // a value isn't part of a name
-        }
-        while (next < things.Count) Add(things[next++].Thing);
-
-        // One place below the best one, so that Enter still takes that. But whoever types the name of a library means it.
-        var isExact = _rows is [{ Kind: RowKind.Node, Entry.Name: var name }, ..] && name.Equals(text, StringComparison.OrdinalIgnoreCase) || things is [{ Score: > 100 }, ..];
-        var filters = new List<Filter>();
-        if (_kind != NodeKind.New && _search != null)
-        {
-            filters = _search.FiltersFor(text).Where(f => f.Count > 1).ToList();
-            var isMeant = !isExact && filters is [{ IsLibrary: true, Name: var library }, ..] && IsNameOf(library, text);
-            _rows.InsertRange(isMeant ? 0 : Math.Min(1, _rows.Count), filters.Select(f => new Row(RowKind.Filter, Filter: f)));
-        }
-        if (_filters.Count > 0 || _spot.Kind == SpotKind.Instead) return;
-        if (text.Length > 2 && _kind == NodeKind.All)
-        {
-            var missing = _libraries.Where(l => l.Contains(text, StringComparison.OrdinalIgnoreCase)).OrderByDescending(l => IsNameOf(l, text)).ThenBy(l => l.Length).Take(3).Select(l => new Row(RowKind.Library, Library: l)).ToList();
-            _rows.InsertRange(missing.Count > 0 && !isExact && IsNameOf(missing[0].Library!, text) && !filters.Exists(f => IsNameOf(f.Name, text)) ? 0 : Math.Min(3, _rows.Count), missing);
-        }
-        // No node is called like this, so maybe something should be
-        if (!isExact && !things.Exists(t => t.Thing.Text != null) && (_kind == NodeKind.New || _patch!.IsDataflow))
-            foreach (var thing in Things.Named(_things, text))
-                if (_kind == NodeKind.New || thing.Kind is ThingKind.NewNode or ThingKind.Input or ThingKind.Output or ThingKind.Comment) Add(thing);
-
-        void Add(Thing thing) => _rows.Add(new Row(RowKind.Thing, Thing: thing));
-        static bool IsNameOf(string library, string text) => library.Equals(text, StringComparison.OrdinalIgnoreCase) || library.EndsWith("." + text, StringComparison.OrdinalIgnoreCase);
-    }
-
-    /// <summary>Only as many as can be looked at. Whether types fit takes longer than all the rest, so it stops in time.</summary>
-    List<(NodeEntry Entry, float Score)> Fitting(List<(NodeEntry Entry, float Score)> found)
-    {
-        var fitting = new List<(NodeEntry, float)>();
-        var start = Stopwatch.GetTimestamp();
-        foreach (var candidate in found.Take(MaxTried))
-        {
-            if (_spot.PinsFor(candidate.Entry) != null) fitting.Add(candidate);
-            if (fitting.Count == MaxFitting || Stopwatch.GetElapsedTime(start).TotalMilliseconds > (fitting.Count < MaxRows ? 40 : 10)) break;
-        }
-        return fitting;
-    }
-
-    void Move(int by)
-    {
-        if (_rows.Count == 0) return;
-        _current = Math.Abs(by) == 1 ? (_current + by + _rows.Count) % _rows.Count : Math.Clamp(_current + by, 0, _rows.Count - 1);
-        _surface?.Invalidate();
-    }
-
-    void SetText(string text)
-    {
-        (_text, _message) = (text, null);
-        Refresh();
-        _surface?.Invalidate();
-    }
-
-    void AddFilter(Filter filter)
-    {
-        _before.Push(_filters.ToArray());
-        // A category replaces another one: only one of them can be meant
-        _filters.RemoveAll(f => f.IsLibrary == filter.IsLibrary);
-        _filters.Add(filter);
-        _text = "";
-        Show(NodeKind.All); // maybe there is none of that kind in it
-    }
-
-    /// <summary>One step back: the last filter, then the place.</summary>
-    void GoBack()
-    {
-        if (_filters.Count > 0)
-        {
-            var before = _before.Count > 0 ? _before.Pop() : [];
-            _filters.Clear();
-            _filters.AddRange(before);
-            SetText("");
-        }
-        else if (_spot.Kind != SpotKind.Free && _handler == null && VLSession.Instance?.CurrentSolution is { } solution) Go(Spot.Free, solution);
-        _surface?.Invalidate();
-    }
-
-    static readonly NodeKind[] s_kinds = Enum.GetValues<NodeKind>();
-    NodeKind _kind;
-
-    void Show(NodeKind kind)
-    {
-        if (_patch is { IsDataflow: false }) kind = NodeKind.New;
-        _kind = kind;
-        if (_search != null) _search.Kind = kind;
-        Refresh();
-        _surface?.Invalidate();
-    }
-
-    void Step(int by) => Show(s_kinds[((int)_kind + by + s_kinds.Length) % s_kinds.Length]);
+    Task<NodeIndex>? _look;
 
     public void Dispose()
     {
