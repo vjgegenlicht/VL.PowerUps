@@ -42,7 +42,7 @@ sealed class Spot
     public static Spot Between(Link link) => new() { Kind = SpotKind.Between, Link = link, Source = link.Source, Sink = link.Sink, Label = $"{NameOf(link.Source)} \u2192 {NameOf(link.Sink)}" };
     public static Spot Instead(Node node) => new() { Kind = SpotKind.Instead, Node = node, Label = $"instead of {node.Name}" };
 
-    static string NameOf(DataHub hub) => hub is Pin { ParentNode: { IsAnyDefinition: false } node } ? node.Name.ToString()
+    static string NameOf(DataHub hub) => hub is Pin { ParentNode: { IsAnyDefinition: false } node } pin ? node.Pins.Count(p => p.IsInput == pin.IsInput) > 1 ? $"{node.Name} \u203a {pin.Name}" : node.Name.ToString()
         : hub is Pad { Comment: { Length: > 0 } comment } ? comment : hub.Name is { Length: > 0 } name ? name : hub is Pad { ShowValueBox: true } ? "IO box" : hub is Pad ? "pad" : "link";
 
     /// <summary>What is under the mouse: a node, a link, or nothing.</summary>

@@ -58,16 +58,23 @@ public sealed partial class SummonPowerUp
     {
         if (m.Msg is not (WM_KEYDOWN or WM_SYSKEYDOWN or WM_LBUTTONDBLCLK)) return false;
         var isDouble = m.Msg == WM_LBUTTONDBLCLK;
+        if (_swallowed != Keys.None && !isDouble)
+        {
+            if ((Keys)(int)m.WParam == _swallowed && (m.LParam & (1 << 30)) != 0) return true;
+            _swallowed = Keys.None;
+        }
         var isKey = !isDouble && (Keys)(int)m.WParam == (OpenKey.Keys & Keys.KeyCode) && OpenKey.Is(KeyOf(m));
-        if (!isKey && !Options.Replaces.IsOn) return false;
+        var isAtSelection = !isDouble && !isKey && (Keys)(int)m.WParam == (SelectionKey.Keys & Keys.KeyCode) && SelectionKey.Is(KeyOf(m));
+        if (!isKey && !isAtSelection && !Options.Replaces.IsOn) return false;
         if (ActivePatch.Current is not { Control: SkiaControl target } active || m.HWnd != target.Handle) return false;
         if (PendingLink.Current is { } link)
         {
             if (isDouble) return link.Candidate == null && Control.ModifierKeys == Keys.None && OpenWithLink();
             if (isKey) return IsMine(link) && (m.LParam & (1 << 30)) == 0 && OpenWithLink();
-            return !IsShortcut(m) && Continue(ref m);
+            return !isAtSelection && !IsShortcut(m) && Continue(ref m);
         }
         if (IsEditingText(target)) return false;
+        if (isAtSelection) return Control.MouseButtons == MouseButtons.None && OpenAtSelection(target);
         var mouse = target.PointToClient(Cursor.Position);
         if (isKey) return Control.MouseButtons == MouseButtons.None && Open(target, null, mouse);
         if (!isDouble || Control.ModifierKeys != Keys.None) return false;
@@ -127,6 +134,11 @@ public sealed partial class SummonPowerUp
             if (!isRepeated) Close();
             return true;
         }
+        if (SelectionKey.Is(keys))
+        {
+            if (!isRepeated) Turn(1);
+            return true;
+        }
         switch (keys)
         {
             case Keys.Escape: Close(); return true;
@@ -136,7 +148,7 @@ public sealed partial class SummonPowerUp
             case Keys.F1: Help(); return true;
             case Keys.Up:
                 // At the top it brings back what was typed the last time, as in a terminal
-                if (_text.Length == 0 && _last.Length > 0 && !isRepeated && _rows.FindIndex(r => r.Kind is not (RowKind.Title or RowKind.Up or RowKind.All)) is var top && (top < 0 || _current <= top)) SetText(_last);
+                if (_text.Length == 0 && _last.Length > 0 && !isRepeated && _current <= Math.Max(0, _rows.FindIndex(r => r.Kind != RowKind.Title))) Recall();
                 else Move(-1);
                 return true;
             case Keys.Down: Move(1); return true;
@@ -161,7 +173,14 @@ public sealed partial class SummonPowerUp
             case Keys.Control | Keys.D: SwitchStar(_current < _rows.Count ? _rows[_current].Entry : null); return true;
             case Keys.Control | Keys.F: SwitchFilters(); return true;
             case Keys.Control | Keys.Space: Choose(_current); return true;
-            case Keys.Alt | Keys.D0: SwitchLabels(); return true;
+            case Keys.Control | Keys.A: ChooseAll(); return true;
+            case Keys.Control | Keys.Up: Jump(-1); return true;
+            case Keys.Control | Keys.Down: Jump(1); return true;
+            case Keys.F2 or Keys.F3 or Keys.F4:
+                if (isRepeated || _shelf == null) return true;
+                _hasFilters = true; // so that one sees what changed
+                SwitchAspect(keys - Keys.F2 + Aspect.Advanced);
+                return true;
             case Keys.Control | Keys.V:
                 if (System.Windows.Forms.Clipboard.ContainsText()) SetText(_text + System.Windows.Forms.Clipboard.GetText().Split('\n')[0].Trim());
                 return true;
@@ -171,14 +190,9 @@ public sealed partial class SummonPowerUp
             if (!isRepeated && (keys & Keys.KeyCode) is Keys.ControlKey or Keys.Menu) _surface!.Invalidate(); // the numbers appear
             return (keys & Keys.KeyCode) == Keys.Menu;
         }
-        if ((keys & Keys.KeyCode) is >= Keys.D1 and <= Keys.D9 and var digit && (keys & ~Keys.KeyCode) is Keys.Control or Keys.Alt)
+        if ((keys & Keys.KeyCode) is >= Keys.D1 and <= Keys.D9 and var digit && (keys & ~Keys.KeyCode) == Keys.Control)
         {
             var index = digit - Keys.D1;
-            if ((keys & Keys.Alt) != 0)
-            {
-                if (index < _labels.Count && !isRepeated) SwitchLabel(_labels[index]);
-                return true;
-            }
             for (var row = _first; row < Math.Min(_rows.Count, _first + _visible); row++)
             {
                 if (_rows[row].Kind == RowKind.Title || index-- > 0) continue;
@@ -188,6 +202,7 @@ public sealed partial class SummonPowerUp
             }
             return true;
         }
+        if (PressWithAlt(keys, isRepeated)) return true;
         if (!IsText(m)) return (keys & (Keys.Control | Keys.Alt)) == 0; // Ctrl+S and the like still work
         Translate(m);
         return true;

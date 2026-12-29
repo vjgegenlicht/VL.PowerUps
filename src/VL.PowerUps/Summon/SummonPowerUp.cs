@@ -76,7 +76,8 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
         var at = active.ToPatch(place);
         if (solution.GetNewElement(active.Canvas) is not { } canvas || ActivePatch.PatchAt(at) is not { } there || solution.GetNewElement(there) is not { } patch) return false;
         Close();
-        (_surface, _patch, _canvas, _place) = (surface, patch, canvas, at);
+        (_surface, _patch, _canvas, _place, _free) = (surface, patch, canvas, at, at);
+        (_subject, _isByKeys, _swallowed, _turn) = (null, false, Keys.None, default);
         _handler = PendingLink.Current?.Handler;
         _mouse = place;
         _text = "";
@@ -181,6 +182,7 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
             if (!_shelf!.KnowsLibraries) _shelf.Know(_index.Filters.Where(f => f.IsLibrary).Select(f => f.Library).Concat(_libraries.Where(l => l.IsInstalled).Select(l => l.Id)));
         }
         Refresh();
+        Arrive();
         if (_takesSoon is { } goesOn) Take(goesOn);
         _takesSoon = null;
     }

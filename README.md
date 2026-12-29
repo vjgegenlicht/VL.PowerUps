@@ -19,7 +19,7 @@ Requires vvvv gamma 8.0 or newer.
 | Playtime | | Tells when you patched and on what, from the times of vvvv's own backups. |
 | High Score | | Counts how far your mouse travels, what you place and what you regret, with records and achievements. |
 | Live View | the pulse button in the Minimap | Shows events, nulls and what doesn't run in the patch. |
-| Summon | <kbd>Tab</kbd> in the patch | A node browser: type a few letters and the node, IO box or pin is there. |
+| Summon | <kbd>Tab</kbd> in the patch, <kbd>Shift</kbd>+<kbd>Tab</kbd> at the selection | A node browser: type a few letters and the node, IO box or pin is there. |
 
 Three more are tools for the link you are drawing. **Hold the keys and they are there, let go and they are gone.** Without the keys, drawing a link is what it always was.
 
@@ -331,25 +331,34 @@ Press <kbd>Tab</kbd> in a patch, type, press <kbd>Enter</kbd>. What is chosen sh
 | `fuse` | A library, see below. If the document doesn't use it yet, it can be added. |
 | `>texture` `<spread blur` | Only nodes with an output (`>`) or an input (`<`) of that type, alone or with a name. |
 
+**Without the mouse:** select a node, an IO box or a link and press <kbd>Shift</kbd>+<kbd>Tab</kbd>. It opens right there, for what comes after it. <kbd>Shift</kbd>+<kbd>Tab</kbd> again goes to the next place. What you place gets selected, so the same key goes on from there. With nothing selected the node goes to a free place in the middle. Everything that can be clicked has a key too, and the left hand can do it alone. Hold <kbd>Ctrl</kbd> or <kbd>Alt</kbd>, and the keys show up at the bottom.
+
 **Keys:**
 
-| Key | |
-|---|---|
-| <kbd>Enter</kbd>, or a click | Takes it. |
-| <kbd>Shift</kbd>+<kbd>Enter</kbd> | Takes it and goes on: the next node is connected to this one. |
-| <kbd>Ctrl</kbd>+<kbd>1</kbd> to <kbd>9</kbd> | Takes that line. Hold <kbd>Ctrl</kbd> to see the numbers. |
-| <kbd>Tab</kbd> | Goes into the library or category that is offered. |
-| <kbd>Ctrl</kbd>+<kbd>D</kbd>, or a click on the star | Makes the node a favorite, or not any more. |
-| <kbd>Ctrl</kbd>+<kbd>Space</kbd>, or <kbd>Ctrl</kbd>+click | Chooses several nodes, also from different searches. <kbd>Enter</kbd> then places them all in a row. |
-| <kbd>Alt</kbd>+<kbd>1</kbd> to <kbd>9</kbd> | Switches a label on or off. Hold <kbd>Alt</kbd> to see the numbers. |
-| <kbd>Alt</kbd>+<kbd>0</kbd> | All labels off, and back on again. |
-| <kbd>Ctrl</kbd>+<kbd>F</kbd> | More filters: advanced, experimental and obsolete nodes, and types of pins. |
-| <kbd>↑</kbd> in the empty field | Brings back what you typed the last time. |
-| <kbd>←</kbd> <kbd>→</kbd> | All, ★, Process, Operation, Type, Region, New. A type is a class, record or interface, these are its members. New is everything that is no node. |
-| <kbd>Backspace</kbd> in the empty field | One step back. |
-| <kbd>F1</kbd> | Opens the help patch of the node. |
-| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Opens vvvv's node browser with the same text. |
-| <kbd>Esc</kbd> | Closes it. |
+| Key | Left hand | |
+|---|---|---|
+| <kbd>Enter</kbd> | <kbd>Alt</kbd>+<kbd>E</kbd> | Takes it. |
+| <kbd>Shift</kbd>+<kbd>Enter</kbd> | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | Takes it and goes on: the next node is connected to this one. |
+| <kbd>Ctrl</kbd>+<kbd>1–9</kbd> |  | Takes that line. |
+| <kbd>↑</kbd> <kbd>↓</kbd> | <kbd>Alt</kbd>+<kbd>W</kbd> <kbd>Alt</kbd>+<kbd>S</kbd> | Up and down. In the empty field, ↑ on the first line brings back what you typed the last time. |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd> <kbd>Ctrl</kbd>+<kbd>↓</kbd> | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | To the previous or next section. |
+| <kbd>←</kbd> <kbd>→</kbd> | <kbd>Alt</kbd>+<kbd>A</kbd> <kbd>Alt</kbd>+<kbd>D</kbd> | All, ★, Process, Operation, Type, Region, New. A type is a class, record or interface, these are its members. New is everything that is no node. |
+| <kbd>Tab</kbd> |  | Goes into the library or category that is offered. With an IO box: one value or a spread. |
+| <kbd>Backspace</kbd> | <kbd>Alt</kbd>+<kbd>Q</kbd> | One step back. Backspace does that once the field is empty. |
+| <kbd>Shift</kbd>+<kbd>Tab</kbd> | <kbd>Alt</kbd>+<kbd>C</kbd> | The next place for the node: after each output, instead of the node, before each input, on its own. Places where nothing fits are skipped. With Alt+Shift+C the other way round. |
+| <kbd>Alt</kbd>+<kbd>1–9</kbd> |  | Switches a label on or off. |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1–9</kbd> |  | Removes a label. |
+| <kbd>Alt</kbd>+<kbd>0</kbd> |  | All labels off, and back on again. |
+|  | <kbd>Alt</kbd>+<kbd>R</kbd> | Brings back what you typed the last time, at any moment. |
+| <kbd>Ctrl</kbd>+<kbd>D</kbd> |  | Makes the node a favorite, or not any more. |
+| <kbd>Ctrl</kbd>+<kbd>Space</kbd> |  | Chooses several nodes, also from different searches. Enter then places them all in a row. |
+| <kbd>Ctrl</kbd>+<kbd>A</kbd> |  | Chooses all that were found. Again: none. |
+| <kbd>Ctrl</kbd>+<kbd>F</kbd> |  | More filters: advanced, experimental and obsolete nodes, and types of pins. |
+| <kbd>F2</kbd> <kbd>F3</kbd> <kbd>F4</kbd> |  | Advanced, experimental, obsolete nodes on or off. |
+| <kbd>Ctrl</kbd>+<kbd>Backspace</kbd> |  | Empties the field. |
+| <kbd>F1</kbd> |  | Opens the help patch of the node. |
+| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> |  | Opens vvvv's node browser with the same text. |
+| <kbd>Esc</kbd> |  | Closes it. |
 
 - **Instead of vvvv's node browser**: switch on **Use it instead of vvvv's node browser** in the options. Then a double-click on an empty place, a link or a node opens it too, and so does typing with a link in the hand. Double-clicks on IO boxes and with the right button stay with vvvv. It's off at first.
 - **Labels**: type `fuse` and press <kbd>Enter</kbd>, and it only looks in VL.Fuse. The library leaves a label below the field. Click it to switch it off and on, with its × you remove it. Several labels that are on add up. Go into a folder and the label goes along, so the next time you start where you left off. If you'd rather start with all nodes, choose that under **It opens** in the options. Up to six labels are kept, also when vvvv closes. A document that doesn't use the library doesn't show its label.

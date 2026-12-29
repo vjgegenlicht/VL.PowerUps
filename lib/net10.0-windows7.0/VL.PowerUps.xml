@@ -3064,6 +3064,7 @@
             It looks at what is under the mouse: a link gets the node into it, and a node gets another one in its place. What is chosen shows up in the patch before it is taken.
             vvvv's own node browser stays as it is, and one key hands over to it. As long as this one is closed, it only looks at keys and double clicks that go to the patch.
             </summary>
+            <summary>Everything without the mouse: it opens at what is selected, and one key goes through the places where the new node can go.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.IsEditingText(System.Windows.Forms.Control)">
             <summary>vvvv edits labels and values in the same window, then the key belongs to the text.</summary>
@@ -3124,6 +3125,37 @@
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.Translate(System.Windows.Forms.Message@)">
             <summary>Windows makes a letter of the key, for any keyboard layout. It arrives as the next message.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.SummonPowerUp.IsOpen">
+            <summary>The keys belong to it then, also those that mean something else in another power-up.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.PlacesOf(VL.Model.Element,VL.PowerUps.Core.ActivePatch)">
+            <summary>After each output, in its place, before each input, on its own.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.PlaceFor(VL.PowerUps.Summon.Spot,VL.PowerUps.Core.ActivePatch)">
+            <summary>So that the link is straight. Null: where it is now.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Clear(VL.PowerUps.Core.ActivePatch,System.Drawing.PointF)">
+            <summary>Further down, until nothing is there.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Turn(System.Int32,System.Int32)">
+            <summary>The next place. What is typed stays.</summary>
+            <param name="left">How many places are still to be tried, if nothing fits. 0: all.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.ChooseAll">
+            <summary>Everything that "Place all" would place, or nothing.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Jump(System.Int32)">
+            <summary>To the next title, or to the start and end if there is none.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Arrive">
+            <summary>The nodes for the new place are there. If none of them is what was typed, it goes on to the one after it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.PressWithAlt(System.Windows.Forms.Keys,System.Boolean)">
+            <summary>The left hand does it all. Returns false if the key isn't one of these.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.SummonPowerUp.HeldKeys">
+            <summary>What one can press with the key that is held. Null if it is none of the two.</summary>
         </member>
         <member name="P:VL.PowerUps.Summon.SummonPowerUp.Inside">
             <summary>The one folder one is in. Null if there are several, or none.</summary>

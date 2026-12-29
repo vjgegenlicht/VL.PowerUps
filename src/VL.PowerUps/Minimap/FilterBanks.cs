@@ -145,6 +145,7 @@ sealed class FilterBanks : IMessageFilter
     {
         if (MinimapShortcuts.KeyOf(m, out var isDown) is not { } keys) return false;
         if (!isDown) return _down.Remove(keys & Keys.KeyCode);
+        if (Summon.SummonPowerUp.IsOpen) return false; // it has its own use for them
         if (MinimapShortcuts.NextMode.Is(keys) && PendingLink.Current == null && _hasFocus(m.HWnd))
         {
             if (_down.Add(keys & Keys.KeyCode)) _nextMode();

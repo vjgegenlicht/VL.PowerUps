@@ -209,7 +209,7 @@ public sealed partial class SummonPowerUp
         if (_spot.Kind != SpotKind.Free)
         {
             var pill = Pill(painter, _spot.Label, x, _box.Top + 8, FieldHeight - 16, _box.Width * 0.42f, false);
-            if (_handler == null) _areas.Add(new(pill, "Click, and it is just placed, whatever is under the mouse.", Leave));
+            if (_handler == null) _areas.Add(new(pill, "Click, and it is just placed. Alt+C goes through all the places.", Leave));
             x = pill.Right + 8;
         }
         if (_text.Length > 0) x += painter.Text(_text, x, line, _box.Right - x - 90, 15, true, fromStart: true) + 1;
@@ -255,8 +255,8 @@ public sealed partial class SummonPowerUp
             var close = SKRect.Create(pill.Right - Close - 5, pill.Top, Close + 5, pill.Height);
             var key = $"label{i}";
             painter.Text("\u00d7", close.Left + 4, pill.MidY + 4.5f, 12, 13, true, (byte)(_hovered == key + "x" ? 255 : 90), label.IsOn ? SKColors.Black : null);
-            _areas.Add(new(close, $"Removes the label {names[i]}.", () => RemoveLabel(label), key + "x"));
-            _areas.Add(new(pill, $"{(label.IsOn ? "Click to look everywhere again" : "Click to look only in here")}, or press Alt+{i + 1}. {label.Filter.Name}", () => SwitchLabel(label), key));
+            _areas.Add(new(close, $"Removes the label. Alt+Shift+{i + 1}", () => RemoveLabel(label), key + "x"));
+            _areas.Add(new(pill, $"{(label.IsOn ? "Click to look everywhere again" : "Click to look only in here")}. Alt+{i + 1}. {label.Filter.Name}", () => SwitchLabel(label), key));
             x = pill.Right + Gap;
         }
     }
@@ -310,9 +310,9 @@ public sealed partial class SummonPowerUp
             var pill = Pill(painter, $"{NameOf(aspect)} {count:N0}", x, y + 3, 19, 130, _shelf!.Shown[(int)aspect], 10, false);
             _areas.Add(new(pill, aspect switch
             {
-                Aspect.Advanced => "Low level nodes. Their authors think that you rarely need them.",
-                Aspect.Experimental => "They may change or go away in a later version.",
-                _ => "Old ones, there is something better by now."
+                Aspect.Advanced => "Low level nodes. Their authors think that you rarely need them. F2",
+                Aspect.Experimental => "They may change or go away in a later version. F3",
+                _ => "Old ones, there is something better by now. F4"
             }, () => SwitchAspect(aspect)));
             x = pill.Right + 5;
         }
@@ -486,6 +486,18 @@ public sealed partial class SummonPowerUp
     void DrawInfo(Painter painter, SKRect area)
     {
         painter.Fill(SKRect.Create(area.Left - 11, area.Top, area.Width + 22, 1), painter.Color.WithAlpha(35));
+        if (HeldKeys is { } held)
+        {
+            // Three rows of three
+            for (var i = 0; i < held.Length; i++)
+            {
+                var x = area.Left + i % 3 * (area.Width / 3 + 4);
+                var line = area.Top + 20 + i / 3 * 21;
+                x += painter.Text(held[i].Key, x, line, area.Width / 3, 11, true, color: EditorTheme.Match) + 6;
+                painter.Text(held[i].What, x, line, area.Left + (i % 3 + 1) * (area.Width / 3 + 4) - x - 4, 10.5f, alpha: 190);
+            }
+            return;
+        }
         var row = _current < _rows.Count ? _rows[_current] : default;
         var (first, second, keys) = ("", "", "Enter  opens it      Backspace  back");
         if (row.Entry is { Definition: var definition } entry)
@@ -498,7 +510,7 @@ public sealed partial class SummonPowerUp
                 SpotKind.Instead => "Enter  swaps      Ctrl+D  star      F1  help",
                 SpotKind.Between => "Enter  puts it in between      Ctrl+D  star      F1  help",
                 SpotKind.Before => "Enter  connects      Ctrl+D  star      F1  help",
-                _ => "Enter  places      Shift+Enter  and goes on      Ctrl+Space  chooses several      F1  help"
+                _ => "Enter  places      Shift+Enter  and goes on      F1  help      Hold Ctrl or Alt  more keys"
             };
             var pins = _spot.PinsFor(entry);
             DrawPinList(painter, "In", definition.Inputs, pins?.Input, area.Left, area.Top + 34, area.Width);

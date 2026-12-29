@@ -79,7 +79,9 @@ public sealed partial class SummonPowerUp
     /// <summary>Forgets about the link or node, and just places.</summary>
     void Leave()
     {
-        if (_spot.Kind != SpotKind.Free && _handler == null && VL.Model.VLSession.Instance?.CurrentSolution is { } solution) Go(Spot.Free, solution);
+        if (_spot.Kind == SpotKind.Free || _handler != null || VL.Model.VLSession.Instance?.CurrentSolution is not { } solution) return;
+        _place = _free;
+        Go(Spot.Free, solution);
         _surface?.Invalidate();
     }
 

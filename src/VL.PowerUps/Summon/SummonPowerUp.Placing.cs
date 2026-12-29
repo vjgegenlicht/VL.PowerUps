@@ -84,6 +84,7 @@ public sealed partial class SummonPowerUp
                 }
             }
             var height = made.Element is IPositionAndSizeable { } sized ? sized.Bounds.Size.Height : 20;
+            var isByKeys = _isByKeys;
             if (goesOn) EndLink(surface);
             else Finish(surface);
             made.Solution.MakeCurrent();
@@ -91,13 +92,19 @@ public sealed partial class SummonPowerUp
             {
                 _place.Y += Math.Clamp(height, 20, 200) + 40;
                 (_last, _text) = (_text, "");
+                if (ActivePatch.Current is { } active)
+                {
+                    _place = Clear(active, _place);
+                    if (!active.VisibleArea.Contains(_place)) active.CenterOn(_place);
+                }
                 var current = VLSession.Instance.CurrentSolution;
+                (_free, _subject) = (_place, null);
                 Go(next?.In(current) ?? Spot.Free, current);
-                if (ActivePatch.Current is { } active && !active.VisibleArea.Contains(_place)) active.CenterOn(_place);
                 _message = $"{name} placed";
                 surface.Invalidate();
             }
             else if (made.WantsName) ActivePatch.EditName(made.Element.Identity);
+            else if (isByKeys) surface.BeginInvoke(() => ActivePatch.Current?.Select(made.Element.Identity)); // vvvv has to show it first
         });
     }
 
