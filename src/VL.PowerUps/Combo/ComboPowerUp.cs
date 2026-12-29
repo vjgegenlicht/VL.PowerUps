@@ -8,6 +8,7 @@ using VL.Lang.Symbols;
 using VL.Model;
 using VL.PowerUps.Core;
 using VL.PowerUps.Minimap;
+using VL.PowerUps.Summon;
 using VL.Skia;
 
 namespace VL.PowerUps.Combo;
@@ -29,7 +30,6 @@ public sealed class ComboPowerUp : IMessageFilter, IDisposable
 
     sealed record Suggestion(Move Move, INodeDefinitionSymbol Definition, string Label, string Detail);
 
-    readonly CancellationTokenSource _closing = new();
     Task<Habits>? _learning;
     Habits? _habits; // read when it is needed for the first time
     int _version;
@@ -114,7 +114,7 @@ public sealed class ComboPowerUp : IMessageFilter, IDisposable
     {
         if (_learning != null) return;
         _version = Habits.Version;
-        _learning = Task.Run(Habits.Load, _closing.Token);
+        _learning = Habits.Get();
     }
 
     void OnLearned()
@@ -133,7 +133,7 @@ public sealed class ComboPowerUp : IMessageFilter, IDisposable
         else surface.Invalidate();
     }
 
-    static NodeName NameOf(Node node) => new(node.NodeReference.Name.ToString(),
+    internal static NodeName NameOf(Node node) => new(node.NodeReference.Name.ToString(),
         node.NodeReference.LastCategoryFullName is { Length: > 0 } category ? category : (node.GetSymbol() as INodeSymbol)?.NodeDefinition?.ParentCategory?.Category.FullName ?? "");
 
     bool Suggest()
@@ -164,8 +164,7 @@ public sealed class ComboPowerUp : IMessageFilter, IDisposable
     static bool Fits(Pin output, Move move, INodeDefinitionSymbol definition)
     {
         if (definition.Inputs.FirstOrDefault(i => i.Name.ToString() == move.Input) is not { } input) return false;
-        if (output.DataHubSymbol() is not { SourceType: { } source } symbol || input.Type is not { } sink) return output.Name.ToString() == move.Output; // vvvv doesn't know yet
-        return source.Equals(sink) || source.CanConnectToSink(sink, allowAdditionalConstraints: true, (symbol.SymbolSource as DocSymbols)?.DefaultScope);
+        return Planting.Fits(output, input) ?? output.Name.ToString() == move.Output;
     }
 
     void Point(Point mouse)
@@ -205,14 +204,10 @@ public sealed class ComboPowerUp : IMessageFilter, IDisposable
         var place = patch.ToPatch(_center);
         try
         {
-            // Into the region at that place, if the link may go there
-            if (ActivePatch.PatchAt(place) is { } there && solution.GetNewElement(there) is { } current && output.CanBeSource(current)) parent = current;
-            var made = parent.AddNode(place, ReferenceTo(slot.Move), slot.Definition, node.ParentCanvas);
-            var input = made.Solution.GetNewElement(made).GetOrAddPin(slot.Move.Input, true);
-            var link = input.ParentDefinition.SinglePatch.GetOrAddLink(input.Solution.GetNewElement(output), input);
+            var changed = Planting.Add(solution, node.ParentCanvas, parent, place, ReferenceTo(slot.Move), slot.Definition, output, slot.Move.Input);
             _swallowsUp = Control.MouseButtons.HasFlag(MouseButtons.Left);
             Send(surface, WM_KEYDOWN, (nint)Keys.Escape, 1); // vvvv's own link did its part
-            link.Solution.MakeCurrent(); // all in one, so one undo takes it back
+            changed.MakeCurrent(); // all in one, so one undo takes it back
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or NullReferenceException)
         {
@@ -247,7 +242,9 @@ public sealed class ComboPowerUp : IMessageFilter, IDisposable
                 return true;
             }
             if (!isDown) return false;
+            var start = _start;
             Close();
+            if (start != null && SummonPowerUp.Instance?.Continue(start, ref m) == true) return true; // typing a name instead
             return keys == Keys.Escape; // the link stays. Any other key does what it always does.
         }
         if (_surface == null) return false;
@@ -372,7 +369,6 @@ public sealed class ComboPowerUp : IMessageFilter, IDisposable
 
     public void Dispose()
     {
-        _closing.Cancel();
         End();
     }
 }

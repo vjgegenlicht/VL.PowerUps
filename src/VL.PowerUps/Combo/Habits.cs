@@ -57,6 +57,35 @@ sealed class Habits
         }
     }
 
+    static Task<Habits>? s_latest;
+    static int s_latestVersion;
+
+    /// <summary>The same for all power-ups, read when one needs it for the first time and after the user added something.</summary>
+    public static Task<Habits> Get()
+    {
+        if (s_latest is null or { IsFaulted: true } || s_latestVersion != Version) (s_latest, s_latestVersion) = (Task.Run(Load), Version);
+        return s_latest;
+    }
+
+    Dictionary<NodeName, int>? _popularity;
+
+    /// <summary>How often a node is used, above and below others.</summary>
+    public int Popularity(NodeName node)
+    {
+        if (_popularity == null)
+        {
+            var all = new Dictionary<NodeName, int>();
+            foreach (var (above, moves) in _moves)
+                foreach (var (move, count) in moves)
+                {
+                    CollectionsMarshal.GetValueRefOrAddDefault(all, above, out _) += count;
+                    CollectionsMarshal.GetValueRefOrAddDefault(all, move.Node, out _) += count;
+                }
+            _popularity = all;
+        }
+        return _popularity.GetValueOrDefault(node);
+    }
+
     /// <summary>What usually comes after a node, the most frequent first. If it was never used, what comes after its relatives:
     /// those with the same name in the same main category, like the Damper of Animation and the one of Animation.FrameBased.</summary>
     public IEnumerable<Move> After(NodeName node)

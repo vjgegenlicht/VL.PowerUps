@@ -15,3 +15,4 @@ using VL.Core.Import;
 [assembly: ImportType(typeof(VL.PowerUps.HighScore.HighScorePowerUp), Category = "HDE.PowerUps")]
 [assembly: ImportType(typeof(VL.PowerUps.Cooldown.CooldownPowerUp), Category = "HDE.PowerUps")]
 [assembly: ImportType(typeof(VL.PowerUps.Combo.ComboPowerUp), Category = "HDE.PowerUps")]
+[assembly: ImportType(typeof(VL.PowerUps.Summon.SummonPowerUp), Category = "HDE.PowerUps")]

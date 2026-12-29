@@ -19,6 +19,7 @@ Requires vvvv gamma 8.0 or newer.
 | Playtime | | Tells when you patched and on what, from the times of vvvv's own backups. |
 | High Score | | Counts how far your mouse travels, what you place and what you regret, with records and achievements. |
 | Live View | the pulse button in the Minimap | Shows events, nulls and what doesn't run in the patch. |
+| Summon (prototype) | <kbd>Tab</kbd> in the patch | Type a few letters and the node is there. |
 
 Three more are tools for the link you are drawing. **Hold the keys and they are there, let go and they are gone.** Without the keys, drawing a link is what it always was.
 
@@ -299,6 +300,33 @@ Start a link from an output and hold <kbd>Tab</kbd>. Around the mouse appears a 
 
 **Share it:** **Show my file** opens the folder. Copy the file into the folder `habits` of this package under another name. Combo reads every `.tsv` there and adds them up, so each person can have a file of their own. It is plain text with one habit per line, sorted: in how many patches it is, node, category, output, next node, its category, input, kind. Look through it before you give it away. All of it together loads in about 20 ms, when you open the ring for the first time.
 
+### Summon
+
+A fast way to place nodes, next to vvvv's node browser. This is a prototype.
+
+Press <kbd>Tab</kbd> in a patch, type, press <kbd>Enter</kbd>. The node is placed where the mouse was.
+
+| Key | |
+|---|---|
+| <kbd>Enter</kbd>, or a click | Places the node. |
+| <kbd>Shift</kbd>+<kbd>Enter</kbd> | Places it and stays open for the next one. |
+| <kbd>Tab</kbd> | Stays in the library or category that is offered in the list. |
+| <kbd>←</kbd> <kbd>→</kbd> | All, Process, Operation, Type, Region. A type is a class, record or interface, these are its members. |
+| <kbd>Backspace</kbd> in the empty field | Removes the last filter. |
+| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Opens vvvv's node browser with the same text. |
+| <kbd>Esc</kbd> | Closes it. |
+
+- **It forgives.** `keyboradstate`, `ks` and `kbstate` all find KeyboardState, `skia circle` finds the Circle of Skia.
+- **The order** comes from how well the text fits, how often a node is used in the dictionary of [Combo](#combo), and how often you took it here. Advanced, experimental and obsolete nodes come last, and pale.
+- **Only one library**: type `fuse` and press <kbd>Enter</kbd>. From then on it only finds nodes of VL.Fuse, until you remove the filter or close vvvv. Add a category to narrow it down further.
+- **All nodes of a category**: with a category as filter, the first line is **Place all**. It puts them into the patch in rows, one block for each category below it, at most 200. One undo takes them back. They run as soon as they are placed, so be careful with nodes that write files or open devices. Members of types are only included when you look at **Type**.
+- **With a link in the hand**: tap <kbd>Tab</kbd> for the ring of Combo and start to type. Now it only finds nodes the link fits to, and connects it.
+- **Before you type** it shows what usually comes after the selected node, and what you took lately.
+- It doesn't do IO boxes, pins, new definitions and choosing between overloads. That's what <kbd>Ctrl</kbd>+<kbd>Enter</kbd> is for. In a patch that only holds definitions, it leaves the key to vvvv.
+- What you took is counted in `Documents\vvvv\gamma\VL.PowerUps.summon.json`: names of nodes, how often and when. Delete the file to start over.
+
+A search mostly takes 1 to 4 ms with 13,000 nodes (CoreLib, Skia, Stride and Fuse). The nodes are read once, in the background when you open it for the first time, which takes about a second. After that only what you edit is read again. While it is closed, it only looks at which key was pressed.
+
 ### Tab Deck
 
 - The deck adapts to its window and to the number of tabs: the pictures get smaller until all tabs fit, and in the end only the names are left. It scrolls only if even those don't fit.
@@ -414,6 +442,7 @@ src/VL.PowerUps/
   HighScore/
   Cooldown/
   Combo/
+  Summon/
   Inventory/            the slots of all power-ups
   LiveView/
   Import.cs             one line per power-up, makes its node available

@@ -45,7 +45,7 @@ sealed class Counter : IMessageFilter, IDisposable
 
     object? _messages;
     int _errors = int.MaxValue;
-    static readonly Func<object, Form?>? s_getBrowser = BrowserGetter();
+    internal static readonly Func<object, Form?>? s_getBrowser = BrowserGetter();
     bool _wasBrowsing;
     int _updatesAtOpen;
     long _browserClosed;
@@ -307,7 +307,7 @@ sealed class Counter : IMessageFilter, IDisposable
         Interlocked.Increment(ref _version);
     }
 
-    static Func<object, Form?>? BrowserGetter()
+    internal static Func<object, Form?>? BrowserGetter()
     {
         const BindingFlags any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
         try
