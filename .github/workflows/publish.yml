@@ -1,0 +1,56 @@
+# Packs what is in the repository and publishes it to nuget.org. It doesn't compile:
+# the DLL in lib is built locally, because parts of vvvv it needs come only with vvvv itself.
+#
+# To release: set the version in the .nuspec and the .csproj, build, commit, then push a tag like v0.1.0.
+# A run started by hand only packs, so that the package can be looked at.
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write # for the short-lived key from nuget.org, no key is stored
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check the versions
+        shell: pwsh
+        run: |
+          $package = ([xml](Get-Content deployment/VL.PowerUps.nuspec -Raw)).package.metadata.version
+          $dll = (Get-Item lib/net10.0-windows7.0/VL.PowerUps.dll).VersionInfo.ProductVersion
+          "Package $package, DLL $dll, $env:GITHUB_REF_NAME"
+          if ($dll -ne $package) { throw "The DLL has version $dll, the package $package. Build it again." }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$package") { throw "The tag should be v$package." }
+
+      - name: Pack
+        run: dotnet pack deployment/VL.PowerUps.nuspec -o artifacts
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: package
+          path: artifacts/*.nupkg
+
+      - name: Get a key from nuget.org
+        if: github.event_name == 'push'
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }} # the profile name on nuget.org, not the email
+
+      - name: Publish
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: dotnet nuget push (Get-Item artifacts/*.nupkg).FullName --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json

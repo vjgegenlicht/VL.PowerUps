@@ -13,6 +13,8 @@
     <Version>0.1.0</Version>
     <!-- Keeps the folder it was built in out of the DLL. -->
     <PathMap>$(MSBuildProjectDirectory)=/VL.PowerUps</PathMap>
+    <!-- The version is only the number: the release checks it against the package. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <DebugType>portable</DebugType>
     <!-- Goes straight into the package's lib folder, where VL.PowerUps.HDE.vl references it. -->
     <OutputPath>..\..\lib</OutputPath>
