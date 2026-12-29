@@ -194,7 +194,7 @@ static class Things
             }
             var score = 0f;
             foreach (var word in thing.Words.Append(thing.Label.ToLowerInvariant()))
-                score = MathF.Max(score, word == lower ? 118 : lower.Length > 1 && word.StartsWith(lower, StringComparison.Ordinal) ? 72 + 15f * lower.Length / word.Length : 0);
+                score = MathF.Max(score, word == lower ? thing.Box != null && word == thing.Words[0] ? 200 : 118 : lower.Length > 1 && word.StartsWith(lower, StringComparison.Ordinal) ? 72 + 15f * lower.Length / word.Length : 0);
             if (score > 0) yield return (found, isSpread ? score + 60 : score);
             else if (!isSpread && text.IndexOf(' ') is > 1 and var space && thing.Words.Contains(lower[..space]) && text[(space + 1)..].Trim() is { Length: > 0 } rest)
             {

@@ -376,6 +376,15 @@
         <member name="M:VL.PowerUps.Core.ActivePatch.Select(VL.Model.ElementId)">
             <summary>Selects an element of this patch, and nothing else.</summary>
         </member>
+        <member name="M:VL.PowerUps.Core.ActivePatch.ViewsAt(System.Windows.Forms.Control,System.Drawing.Point)">
+            <summary>The names of vvvv's views at a place in the window, for what one can't see in the document: labels, editors. Null if this vvvv version doesn't tell.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.ActivePatch.EditName(VL.Model.ElementId)">
+            <summary>Lets the user type a name for something new.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.ActivePatch.NewNode(VL.Model.Canvas,System.Drawing.PointF,System.String)">
+            <summary>A new process definition, and one of it at that place.</summary>
+        </member>
         <member name="P:VL.PowerUps.Core.ActivePatch.Connectables">
             <summary>All pins, pads and so on that vvvv shows in this patch, where they are and what they belong to.</summary>
         </member>
@@ -2824,8 +2833,39 @@
         <member name="M:VL.PowerUps.SavePoint.UnsavedDocuments.Pause">
             <summary>Lets go of all documents until the next Tick.</summary>
         </member>
+        <member name="T:VL.PowerUps.Summon.Libraries">
+            <summary>The libraries that are installed. A document can use one after it is added to it, as in vvvv's node browser.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Maker">
+            <summary>
+            Puts nodes and other things into the patch. Each returns what to make current, all in one, so one undo takes it back.
+            They fail with an ArgumentException, InvalidOperationException or NullReferenceException if vvvv can't do that there.
+            </summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Maker.Made">
+            <summary>What was made. The user can type a name for it right away, if there is something to rename.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Maker.Made.#ctor(VL.Model.Solution,VL.Model.Element,System.Boolean)">
+            <summary>What was made. The user can type a name for it right away, if there is something to rename.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Maker.ReferenceTo(VL.Lang.Symbols.INodeDefinitionSymbol,VL.Lang.Symbols.Resolver)">
+            <summary>
+            How a patch names a node. Null if vvvv wouldn't find it by that.
+            By name and category, like its own node browser. That finds what comes from code as well, where vvvv's shorter way asks for each pin and then finds nothing.
+            With overloads vvvv takes the shortest one.
+            </summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Maker.Region(VL.PowerUps.Summon.Spot,VL.Model.Node,System.Drawing.PointF,System.Func{VL.Model.Element,System.Drawing.PointF})">
+            <summary>A link can go into a region through its border.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Maker.Replace(VL.Model.Node,VL.Model.ChoiceBasedNodeReference,VL.Lang.Symbols.INodeDefinitionSymbol)">
+            <summary>The links stay where the pins have the same names. The others go to a free pin of a type that fits, if there is one.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Maker.NameFrom(VL.PowerUps.Summon.Spot)">
+            <summary>A pin gets the name of what it is connected to.</summary>
+        </member>
         <member name="T:VL.PowerUps.Summon.NodeKind">
-            <summary>What a node is. A type is a class, record or interface, and the node one of its members.</summary>
+            <summary>What a node is. A type is a class, record or interface, and the node one of its members. New is everything that is no node, see <see cref="T:VL.PowerUps.Summon.Thing"/>.</summary>
         </member>
         <member name="T:VL.PowerUps.Summon.NodeEntry">
             <summary>One node to choose. Its overloads are one entry.</summary>
@@ -2878,8 +2918,17 @@
             and what usually comes after the node at hand. Everything it needs is prepared, so one search takes about a millisecond.
             </summary>
         </member>
+        <member name="M:VL.PowerUps.Summon.Search.Find(System.String)">
+            <summary>The best one first.</summary>
+        </member>
         <member name="M:VL.PowerUps.Summon.Search.Browse">
             <summary>Without a text: everything the filters leave, by category and name.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.Level(System.Collections.Generic.List{VL.PowerUps.Summon.NodeEntry},System.String)">
+            <summary>One step into a category: the ones below it, and the nodes that are right there. Steps with only one way on are left out.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.Relatives(VL.PowerUps.Combo.NodeName)">
+            <summary>What could take the place of a node: its versions, nodes with the same name elsewhere, then its category.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.Search.FiltersFor(System.String)">
             <summary>The libraries and categories the text could mean, at most two.</summary>
@@ -2890,27 +2939,117 @@
         <member name="M:VL.PowerUps.Summon.Search.Misspelled(System.ReadOnlySpan{System.Char},System.String)">
             <summary>How many letters are wrong, missing, too many or swapped, compared with the start of the name. -1 for too many.</summary>
         </member>
+        <member name="F:VL.PowerUps.Summon.SpotKind.Free">
+            <summary>On its own.</summary>
+        </member>
+        <member name="F:VL.PowerUps.Summon.SpotKind.After">
+            <summary>A link from an output goes to it.</summary>
+        </member>
+        <member name="F:VL.PowerUps.Summon.SpotKind.Before">
+            <summary>A link goes from it to an input.</summary>
+        </member>
+        <member name="F:VL.PowerUps.Summon.SpotKind.Between">
+            <summary>In the middle of a link.</summary>
+        </member>
+        <member name="F:VL.PowerUps.Summon.SpotKind.Instead">
+            <summary>Takes the place of a node, and its links.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Spot">
+            <summary>Where the new node goes, and so what it has to fit to.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Spot.Source">
+            <summary>What the link comes from.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Spot.Sink">
+            <summary>What the link goes to.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Spot.Label">
+            <summary>For the user, like "after LFO". Empty for a free one.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Spot.At(VL.PowerUps.Core.ActivePatch,VL.Model.Canvas,System.Drawing.PointF)">
+            <summary>What is under the mouse: a node, a link, or nothing.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Spot.ElementAt(VL.Model.Canvas,System.Drawing.PointF)">
+            <summary>The node, IO box, pin or comment there. A region counts only at its bars, inside it is a place like the patch.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Spot.In(VL.Model.Solution)">
+            <summary>The same in another version of the document. Null if it isn't there any more.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Spot.PinsFor(VL.PowerUps.Summon.NodeEntry)">
+            <summary>The pins the links go to. Null if the node doesn't fit.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Spot.LinkType">
+            <summary>What an IO box at the link has to be. Null if it can be anything.</summary>
+        </member>
         <member name="T:VL.PowerUps.Summon.SummonPowerUp">
             <summary>
-            A fast way to place nodes: a key, a few letters, Enter. It is drawn into the patch, so nothing has to open, and a link in the hand stays there.
-            A library or category can be made a filter, and everything in it can be placed at once. vvvv's own node browser stays as it is, and one key hands over to it.
-            As long as it is closed, it only looks at keys that go to the patch.
+            A fast way to place nodes, IO boxes, pins and all the rest: a key, a few letters, Enter. It is drawn into the patch, so nothing has to open, and a link in the hand stays there.
+            It looks at what is under the mouse: a link gets the node into it, and a node gets another one in its place. What is chosen shows up in the patch before it is taken.
+            vvvv's own node browser stays as it is, and one key hands over to it. As long as this one is closed, it only looks at keys and double clicks that go to the patch.
             </summary>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.IsEditingText(System.Windows.Forms.Control)">
             <summary>vvvv edits labels and values in the same window, then the key belongs to the text.</summary>
         </member>
-        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Continue(VL.Model.Pin,System.Windows.Forms.Message@)">
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Open(VL.Skia.SkiaControl,VL.PowerUps.Summon.Spot,System.Drawing.Point)">
+            <param name="spot">Null: what is under the mouse.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Go(VL.PowerUps.Summon.Spot,VL.Model.Solution)">
+            <summary>The next node goes there. Returns the node before it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.OpenWithLink">
+            <summary>With the link in the hand, whichever end it hangs on.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Continue(System.Windows.Forms.Message@)">
             <summary>Someone starts to type while the ring of <see cref="T:VL.PowerUps.Combo.ComboPowerUp"/> is open.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.Prepare">
             <summary>The nodes are read in the background. Nearly always that's done in the next frame.</summary>
         </member>
-        <member name="M:VL.PowerUps.Summon.SummonPowerUp.FindAbove(VL.Model.Solution)">
-            <summary>The node the link comes from, or the only one that is selected.</summary>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Suggest">
+            <summary>Nothing typed yet.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Browse">
+            <summary>What is in the library or category: the next categories, then its own nodes.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Fitting(System.Collections.Generic.List{System.ValueTuple{VL.PowerUps.Summon.NodeEntry,System.Single}})">
+            <summary>Only as many as can be looked at. Whether types fit takes longer than all the rest, so it stops in time.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.GoBack">
+            <summary>One step back: the last filter, then the place.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawGhost(SkiaSharp.SKCanvas,VL.PowerUps.Core.Painter,VL.PowerUps.Core.ActivePatch)">
+            <summary>Returns the area it needs, in the pixels of the window, so that the list doesn't cover it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawField(VL.PowerUps.Core.Painter,System.Single)">
+            <summary>Where it goes, what it stays in, and what is typed.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawPinList(VL.PowerUps.Core.Painter,System.String,System.Collections.Immutable.ImmutableArray{VL.Lang.Symbols.IPinDefinitionSymbol},System.String,System.Single,System.Single,System.Single)">
+            <summary>The names with their types in pale. The one the link goes to stands out.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Listen(System.Windows.Forms.Message@)">
+            <summary>Closed. Every message of the editor comes along here, so the cheap questions first.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.IsMine(VL.PowerUps.Core.PendingLink)">
+            <summary>With a link from the output of a node, the key belongs to the ring.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.IsShortcut(System.Windows.Forms.Message@)">
+            <summary>While a link is drawn, vvvv has a use for these.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.SwitchSpread">
+            <summary>One value, or a spread of them.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Translate(System.Windows.Forms.Message@)">
+            <summary>Windows makes a letter of the key, for any keyboard layout. It arrives as the next message.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.Take(System.Boolean)">
-            <param name="staysOpen">For several nodes in a row.</param>
+            <param name="goesOn">Stay open for the next node, which gets connected to this one.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.PatchFor(VL.PowerUps.Summon.Spot,VL.Model.Solution)">
+            <summary>The region at that place, or the patch. A link can't go into every region, then it stays outside.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.PlaceOf(VL.Model.Element)">
+            <summary>Where vvvv shows an element. New ones only know it themselves.</summary>
         </member>
         <member name="P:VL.PowerUps.Summon.SummonPowerUp.Together">
             <summary>What "Place all" means. A member of a type can't do anything without one, so it is only there if the user looks at those.</summary>
@@ -2918,11 +3057,55 @@
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.PlaceAll">
             <summary>All that is listed, in rows like a text, one block for each category.</summary>
         </member>
-        <member name="M:VL.PowerUps.Summon.SummonPowerUp.HandOver">
-            <summary>For what this one can't do, like IO boxes, new definitions and choosing an overload. The text goes along.</summary>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.WidthOf(VL.Lang.Symbols.INodeDefinitionSymbol)">
+            <summary>vvvv only knows it after drawing the node: by its name or by its pins.</summary>
         </member>
-        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Translate(System.Windows.Forms.Message@)">
-            <summary>Windows makes a letter of the key, for any keyboard layout. It arrives as the next message.</summary>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.AddLibrary(System.String)">
+            <summary>The document uses the library from then on, and the list stays in it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Help">
+            <summary>The help patch of the node. For that vvvv needs one in a patch, so it gets one that never becomes current.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.HandOver">
+            <summary>For what this one can't do, like choosing an overload. The text goes along.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Thing">
+            <summary>Something else than a node: an IO box, a pin, a definition, a comment.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Thing.#ctor(VL.PowerUps.Summon.ThingKind,System.String,System.String,System.String[])">
+            <summary>Something else than a node: an IO box, a pin, a definition, a comment.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Thing.Text">
+            <summary>What it will be called, or the text of the comment.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Thing.IsFixed">
+            <summary>The type is given by the link.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Thing.OtherType">
+            <summary>One that isn't in the list of boxes, for a link that needs it.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Box">
+            <summary>A type an IO box can show.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Box.#ctor(System.String,VL.Model.TypeReference,System.String[])">
+            <summary>A type an IO box can show.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Box.ParseSpread(System.String)">
+            <summary>With several values, or with one if there are none. Null if one of them isn't valid.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Things.For(VL.Model.Patch,VL.PowerUps.Summon.Spot)">
+            <summary>What can be made at that place.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Things.Find(System.Collections.Generic.IReadOnlyList{VL.PowerUps.Summon.Thing},System.String)">
+            <summary>
+            What the text could mean, and how well it matches, on the scale of <see cref="T:VL.PowerUps.Summon.Search"/>. A value makes an IO box that has it. "process Foo" and "input Speed" give the name along.
+            </summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Things.Named(System.Collections.Generic.IReadOnlyList{VL.PowerUps.Summon.Thing},System.String)">
+            <summary>For a text that is no node: what could get that name.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Things.ReadColor(System.String)">
+            <summary>#F80, #FF8800, #FF880080 (the last two are alpha), or four numbers.</summary>
         </member>
         <member name="T:VL.PowerUps.Summon.Usage">
             <summary>Which nodes the user took with this tool, how often and when. Only their names, in a file next to vvvv's settings. Nothing else is recorded.</summary>

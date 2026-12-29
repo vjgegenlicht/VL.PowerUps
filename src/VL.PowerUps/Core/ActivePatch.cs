@@ -143,6 +143,18 @@ public readonly partial record struct ActivePatch(Canvas Canvas, ICanvas View)
         View.Draw();
     }
 
+    /// <summary>The names of vvvv's views at a place in the window, for what one can't see in the document: labels, editors. Null if this vvvv version doesn't tell.</summary>
+    internal static List<string>? ViewsAt(Control surface, Point place)
+    {
+        if (CurrentView is not { } view) return null;
+        s_pick ??= view.GetType().GetMethods().FirstOrDefault(m => m is { Name: "GetPickPath", IsGenericMethodDefinition: true } && m.GetParameters() is [{ ParameterType: var type }, _] && type == typeof(PointF))?.MakeGenericMethod(typeof(object));
+        var scale = 96f / surface.DeviceDpi;
+        return s_pick?.Invoke(view, [new PointF(place.X * scale, place.Y * scale), Type.Missing]) is System.Collections.IEnumerable views
+            ? views.Cast<object>().Where(v => v != view).Select(v => v.GetType().Name).ToList() : null;
+    }
+
+    static MethodInfo? s_pick;
+
     /// <summary>Lets the user type a name for something new.</summary>
     internal static void EditName(ElementId element)
     {

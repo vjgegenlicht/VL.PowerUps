@@ -233,8 +233,8 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
     {
         if (_search == null) return;
         _found = _search.Find("").ConvertAll(f => f.Entry);
-        var (folders, own) = Summon.Search.Level(_found, _filters.Find(f => !f.IsLibrary).Name ?? "");
-        _rows.AddRange(folders.Select(f => new Row(RowKind.Filter, Filter: f)));
+        var (folders, own, category) = Summon.Search.Level(_found, _filters.Find(f => !f.IsLibrary).Name ?? "");
+        _rows.AddRange(folders.Select(f => new Row(RowKind.Filter, Filter: f, Note: category.Length > 0 && f.Name.Length > category.Length ? f.Name[(category.Length + 1)..] : f.Name)));
         _rows.AddRange(own.Where(e => _spot.PinsFor(e) != null).Select(e => new Row(RowKind.Node, e, Note: "")));
     }
 

@@ -27,10 +27,11 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
             found.AddRange(Run(e => known.Contains(e) ? 0 : Match(e, text, words, true)));
         }
         // A name that is typed completely is meant. Then a few letters somewhere else are only in the way.
-        if (found.Exists(f => f.Match >= 130)) found.RemoveAll(f => f.Match < 34);
+        // And a single letter is in half of all names, so there only the start of a word counts.
+        if (text.Length == 1 || found.Exists(f => f.Match >= 130)) found.RemoveAll(f => f.Match < 34 || text.Length == 1 && f.Match < 40);
         found.Sort((a, b) => b.Score != a.Score ? b.Score.CompareTo(a.Score)
             : a.Entry.Name.Length != b.Entry.Name.Length ? a.Entry.Name.Length.CompareTo(b.Entry.Name.Length)
-            : string.CompareOrdinal(a.Entry.Name + a.Entry.Category, b.Entry.Name + b.Entry.Category));
+            : string.CompareOrdinal(a.Entry.Name, b.Entry.Name) is not 0 and var order ? order : string.CompareOrdinal(a.Entry.Category, b.Entry.Category));
         return found.ConvertAll(f => (f.Entry, f.Score));
     }
 
@@ -39,7 +40,7 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
         .OrderBy(e => e.Category, StringComparer.Ordinal).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase).Select(e => (e, 0f)).ToList();
 
     /// <summary>One step into a category: the ones below it, and the nodes that are right there. Steps with only one way on are left out.</summary>
-    public static (List<Filter> Folders, List<NodeEntry> Own) Level(List<NodeEntry> entries, string category)
+    public static (List<Filter> Folders, List<NodeEntry> Own, string Category) Level(List<NodeEntry> entries, string category)
     {
         while (true)
         {
@@ -47,7 +48,7 @@ sealed class Search(NodeIndex index, Habits? habits, Usage usage, IReadOnlyDicti
             var folders = entries.Where(e => e.Category.Length > category.Length).GroupBy(e => e.Category.IndexOf('.', from) is > 0 and var end ? e.Category[..end] : e.Category)
                 .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase).Select(g => new Filter(false, g.Key) { Count = g.Count() }).ToList();
             var own = entries.Where(e => e.Category.Length == category.Length).ToList();
-            if (own.Count > 0 || folders.Count != 1) return (folders, own);
+            if (own.Count > 0 || folders.Count != 1) return (folders, own, category);
             category = folders[0].Name;
         }
     }

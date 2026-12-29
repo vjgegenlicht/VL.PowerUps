@@ -19,7 +19,7 @@ Requires vvvv gamma 8.0 or newer.
 | Playtime | | Tells when you patched and on what, from the times of vvvv's own backups. |
 | High Score | | Counts how far your mouse travels, what you place and what you regret, with records and achievements. |
 | Live View | the pulse button in the Minimap | Shows events, nulls and what doesn't run in the patch. |
-| Summon (prototype) | <kbd>Tab</kbd> in the patch | Type a few letters and the node is there. |
+| Summon | <kbd>Tab</kbd> in the patch | A node browser: type a few letters and the node, IO box or pin is there. |
 
 Three more are tools for the link you are drawing. **Hold the keys and they are there, let go and they are gone.** Without the keys, drawing a link is what it always was.
 
@@ -302,30 +302,59 @@ Start a link from an output and hold <kbd>Tab</kbd>. Around the mouse appears a 
 
 ### Summon
 
-A fast way to place nodes, next to vvvv's node browser. This is a prototype.
+A node browser that is drawn into the patch. It works next to vvvv's own one, or in its place.
 
-Press <kbd>Tab</kbd> in a patch, type, press <kbd>Enter</kbd>. The node is placed where the mouse was.
+Press <kbd>Tab</kbd> in a patch, type, press <kbd>Enter</kbd>. What is chosen shows up in the patch before you take it, with its pins and links.
+
+**It depends on what is under the mouse:**
+
+| Mouse on | |
+|---|---|
+| an empty place | Places it there. |
+| a link | Puts it into the link. Lists only what fits at both ends. |
+| a node | Puts another one in its place. Its other versions come first. Links stay if the pins have the same name, others move to a free pin that fits. |
+| a link in the hand | Connects it. From an output, tap <kbd>Tab</kbd> for the ring of [Combo](#combo) and start to type. From an input, <kbd>Tab</kbd> opens it directly. |
+
+<kbd>Backspace</kbd> in the empty field forgets about the link or node, and just places.
+
+**What you can type:**
+
+| Text | |
+|---|---|
+| `damper`, `skia circle`, `ks`, `keyboradstate` | A node. Initials and typos are fine. |
+| `0.5` `12` `1,2,3` `#f80` `"text` `C:\folder` `true` | An IO box with that value. Several numbers can be a vector or a spread. |
+| `float` `bang` `color` `spread string` | An IO box. <kbd>Tab</kbd> or a click on the switch changes between one value and a spread. |
+| `float Speed` `float 0.5` | An IO box with that label or value. |
+| `input Speed` `output Result` `pad Position` | A pin or pad with that name. |
+| `node Foo` `process Foo` `class Foo` `record Foo` | A new definition. `node` also places one of it. |
+| `// text`, or a web address | A comment. |
+| `fuse` | A library, see below. If it is installed but not in the document, it can be added. |
+
+**Keys:**
 
 | Key | |
 |---|---|
-| <kbd>Enter</kbd>, or a click | Places the node. |
-| <kbd>Shift</kbd>+<kbd>Enter</kbd> | Places it and stays open for the next one. |
-| <kbd>Tab</kbd> | Stays in the library or category that is offered in the list. |
-| <kbd>←</kbd> <kbd>→</kbd> | All, Process, Operation, Type, Region. A type is a class, record or interface, these are its members. |
-| <kbd>Backspace</kbd> in the empty field | Removes the last filter. |
+| <kbd>Enter</kbd>, or a click | Takes it. |
+| <kbd>Shift</kbd>+<kbd>Enter</kbd> | Takes it and goes on: the next node is connected to this one. |
+| <kbd>Ctrl</kbd>+<kbd>1</kbd> to <kbd>9</kbd> | Takes that line. Hold <kbd>Ctrl</kbd> to see the numbers. |
+| <kbd>Tab</kbd> | Goes into the library or category that is offered. |
+| <kbd>←</kbd> <kbd>→</kbd> | All, Process, Operation, Type, Region, New. A type is a class, record or interface, these are its members. New is everything that is no node. |
+| <kbd>Backspace</kbd> in the empty field | One step back. |
+| <kbd>F1</kbd> | Opens the help patch of the node. |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Opens vvvv's node browser with the same text. |
 | <kbd>Esc</kbd> | Closes it. |
 
-- **It forgives.** `keyboradstate`, `ks` and `kbstate` all find KeyboardState, `skia circle` finds the Circle of Skia.
+- **Instead of vvvv's node browser**: switch on **Use it instead of vvvv's node browser** in the options. Then a double-click on an empty place, a link or a node opens it too, and so does typing with a link in the hand. Double-clicks on IO boxes and with the right button stay with vvvv. It's off at first.
+- **Only one library**: type `fuse` and press <kbd>Enter</kbd>. From then on it only finds nodes of VL.Fuse, until you remove the filter or close vvvv.
+- **Look around**: a library or category lists what is in it, step by step like folders. The category is forgotten when it closes.
+- **All nodes of a category**: inside a category, the first line is **Place all**. It puts them into the patch in rows, one block for each category below it, at most 200. One undo takes them back. They run as soon as they are placed, so be careful with nodes that write files or open devices. Members of types are only included when you look at **Type**.
 - **The order** comes from how well the text fits, how often a node is used in the dictionary of [Combo](#combo), and how often you took it here. Advanced, experimental and obsolete nodes come last, and pale.
-- **Only one library**: type `fuse` and press <kbd>Enter</kbd>. From then on it only finds nodes of VL.Fuse, until you remove the filter or close vvvv. Add a category to narrow it down further.
-- **All nodes of a category**: with a category as filter, the first line is **Place all**. It puts them into the patch in rows, one block for each category below it, at most 200. One undo takes them back. They run as soon as they are placed, so be careful with nodes that write files or open devices. Members of types are only included when you look at **Type**.
-- **With a link in the hand**: tap <kbd>Tab</kbd> for the ring of Combo and start to type. Now it only finds nodes the link fits to, and connects it.
-- **Before you type** it shows what usually comes after the selected node, and what you took lately.
-- It doesn't do IO boxes, pins, new definitions and choosing between overloads. That's what <kbd>Ctrl</kbd>+<kbd>Enter</kbd> is for. In a patch that only holds definitions, it leaves the key to vvvv.
+- **Before you type** it shows what usually comes next, and what you took lately.
+- **In a patch that only holds definitions** it only offers new definitions, groups and the like.
+- **What it can't do**: choosing between overloads of a node. It takes the one vvvv would take, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> lets you choose.
 - What you took is counted in `Documents\vvvv\gamma\VL.PowerUps.summon.json`: names of nodes, how often and when. Delete the file to start over.
 
-A search mostly takes 1 to 4 ms with 13,000 nodes (CoreLib, Skia, Stride and Fuse). The nodes are read once, in the background when you open it for the first time, which takes about a second. After that only what you edit is read again. While it is closed, it only looks at which key was pressed.
+A search mostly takes 1 to 4 ms with 13,000 nodes (CoreLib, Skia, Stride and Fuse), and up to about 20 ms with a link, because then it checks types. The nodes are read once, in the background when you open it for the first time, which takes about a second. After that only what you edit is read again. While it is closed, it only looks at which key was pressed.
 
 ### Tab Deck
 

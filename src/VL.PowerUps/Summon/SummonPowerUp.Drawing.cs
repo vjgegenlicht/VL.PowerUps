@@ -217,8 +217,7 @@ public sealed partial class SummonPowerUp
             case RowKind.Filter:
                 var isStep = _text.Length == 0;
                 var name = row.Filter.Name;
-                var from = _filters.Find(f => !f.IsLibrary).Name is { Length: > 0 } outer && name.StartsWith(outer + ".") ? outer.Length + 1 : 0;
-                x += painter.Text(isStep ? name[from..] : $"Only {name}", x, line, area.Width - 120, 12, color: isStep ? color : accent, isBold: isStep) + 10;
+                x += painter.Text(isStep ? row.Note ?? name : $"Only {name}", x, line, area.Width - 120, 12, color: isStep ? color : accent, isBold: isStep) + 10;
                 painter.Text($"{(isStep && !row.Filter.IsLibrary ? "" : row.Filter.IsLibrary ? "library, " : "category, ")}{row.Filter.Count} node{(row.Filter.Count == 1 ? "" : "s")}{(isStep ? "" : ", Tab")}", x, line, area.Right - x - 24, 10, alpha: 150, color: color);
                 painter.Text("\u203a", area.Right - 14, line, 12, 13, color: accent);
                 return;

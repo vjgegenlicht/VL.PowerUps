@@ -77,7 +77,10 @@ public sealed partial class SummonPowerUp
         if (!isDouble || Control.ModifierKeys != Keys.None) return false;
         // On a node it changes the node, as in vvvv. The rest that is there has its own double click.
         mouse = new Point((short)(m.LParam & 0xFFFF), (short)(m.LParam >> 16 & 0xFFFF));
-        return VLSession.Instance?.CurrentSolution?.GetNewElement(active.Canvas) is { } canvas && Spot.ElementAt(canvas, active.ToPatch(mouse)) is null or Node { IsAnyDefinition: false } && Open(target, null, mouse);
+        if (ActivePatch.ViewsAt(target, mouse) is not { } views || VLSession.Instance?.CurrentSolution?.GetNewElement(active.Canvas) is not { } canvas) return false;
+        var isMine = views.TrueForAll(v => v == "LinkView")
+            || views.Contains("NodeView") && views.TrueForAll(v => v is "NodeView" or "PinView") && Spot.ElementAt(canvas, active.ToPatch(mouse)) is Node { IsAnyDefinition: false };
+        return isMine && Open(target, null, mouse);
     }
 
     /// <summary>With a link from the output of a node, the key belongs to the ring.</summary>
