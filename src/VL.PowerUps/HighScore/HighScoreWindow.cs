@@ -61,6 +61,18 @@ public sealed class HighScoreWindow : PowerUpWindow
         Repaint();
     }
 
+    protected override IEnumerable<ClickPlace> ClickPlaces => _sheet.Targets.Select(t => new ClickPlace(t.Area, t.Target));
+    protected override void PointAt(object? target) => Hover(target is Target place ? place : default);
+    protected override void OpenMenu(object? target, System.Drawing.Point at) => ShowMenu(at);
+    protected override string? Hint => _hovered.Hint;
+    protected override void ScrollBy(SKPoint at, float by)
+    {
+        by *= 96f / DeviceDpi;
+        if (at.X >= _sideFrom) _sideScroll += by;
+        else _scroll += by;
+        Repaint();
+    }
+
     void Hover(Target target)
     {
         if (target == _hovered) return;
@@ -120,6 +132,8 @@ public sealed class HighScoreWindow : PowerUpWindow
         var isWide = width >= 500;
         var split = isWide ? Math.Clamp(width * 0.5f, 270, 330) : width;
         _sideFrom = isWide ? split * dpi : float.MaxValue;
+        Scrolled.Add(_sheet.Scaled(new SKRect(0, 0, split, height)));
+        if (isWide) Scrolled.Add(_sheet.Scaled(new SKRect(split, 0, width, height)));
         var again = _sheet.Scroll(new SKRect(0, 0, split, height), ref _scroll, top =>
         {
             top = DrawNumbers(top, split);

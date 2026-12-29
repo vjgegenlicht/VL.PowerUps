@@ -13,8 +13,8 @@ static class Tracers
     static bool s_isSupported = true;
 
     /// <summary>
-    /// vvvv copies the whole list of a tracer for each element it wasn't asked for before. With thousands of nodes that takes minutes and
-    /// makes gigabytes of garbage. This adds all of them with one copy. Afterwards Observe only has to look them up.
+    /// vvvv copies the whole list of a tracer for each element it wasn't asked for before. With 5000 nodes that is about 0.4 s and
+    /// 800 MB of garbage. This adds all of them with one copy. Afterwards Observe only has to look them up.
     /// </summary>
     public static void Prepare(IEnumerable<Element> elements)
     {

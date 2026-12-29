@@ -14,11 +14,11 @@ namespace VL.PowerUps.Core;
 /// Unlike the SkiaWindow node of VL.HDE, which repaints every frame, it paints only after <see cref="Repaint"/>.
 /// A power-up stays open all day next to the patch, so while nothing changes it should cost nothing.
 /// </summary>
-public abstract class PowerUpWindow : HDEForm
+public abstract partial class PowerUpWindow : HDEForm
 {
     protected SkiaControl Surface { get; }
 
-    /// <summary>The mouse is over the window. What one can click shows up then, the rest of the time it would only be in the way.</summary>
+    /// <summary>The mouse is over the window, or the keyboard is in it. What one can click shows up then, the rest of the time it would only be in the way.</summary>
     protected bool IsPointed { get; private set; }
 
     /// <summary>A tool leaves when it is done or with Escape, unless it is docked.</summary>
@@ -32,7 +32,13 @@ public abstract class PowerUpWindow : HDEForm
         Surface = new SkiaControl { Dock = DockStyle.Fill, RenderContextProvider = AppHost.Global.GetRenderContextProvider() };
         Surface.OnRender += RenderSafely;
         Surface.MouseEnter += (_, _) => Point(true);
-        Surface.MouseMove += (_, _) => Point(true);
+        Surface.MouseMove += (_, e) =>
+        {
+            Point(true);
+            OnMouse(e.Location);
+        };
+        Surface.MouseDown += (_, _) => EndKeys();
+        Surface.LostFocus += (_, _) => OnLostFocus();
         Surface.MouseLeave += (_, _) => Point(false);
         Controls.Add(Surface);
     }
@@ -49,7 +55,10 @@ public abstract class PowerUpWindow : HDEForm
         var saved = caller.Canvas.Save();
         try
         {
+            Scrolled.Clear();
             Render(caller);
+            caller.Canvas.RestoreToCount(saved);
+            DrawPlace(caller.Canvas);
         }
         catch (Exception e)
         {
@@ -72,6 +81,14 @@ public abstract class PowerUpWindow : HDEForm
 
     void Point(bool isPointed)
     {
+        _hasMouse = isPointed;
+        Look();
+    }
+    bool _hasMouse;
+
+    void Look()
+    {
+        var isPointed = _hasMouse || IsByKeys;
         if (isPointed == IsPointed) return;
         IsPointed = isPointed;
         Repaint();
@@ -80,13 +97,19 @@ public abstract class PowerUpWindow : HDEForm
     /// <summary>Back to patching. A docked window stays open.</summary>
     protected void BackToPatch()
     {
-        if (DockState == DockState.Float) Hide();
+        if (IsTool && DockState == DockState.Float) Hide();
         ActivePatch.Current?.Control.Focus();
     }
 
     /// <summary>Editor shortcuts keep working while this window has the focus.</summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (keyData == Keys.Escape && IsByKeys)
+        {
+            BackToPatch();
+            return true;
+        }
+        if (PressAnyKey(keyData, (msg.LParam & (1 << 30)) != 0)) return true;
         if (!(IsTool && keyData == Keys.Escape) && IDevSession.Current?.Commands is { } commands
             && commands.TryGetCommand((VL.Lib.IO.Keys)keyData, out var command) && command.IsEnabled)
         {
@@ -99,5 +122,11 @@ public abstract class PowerUpWindow : HDEForm
             return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) DisposeKeys();
+        base.Dispose(disposing);
     }
 }

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using VL.PowerUps.Core;
 
-namespace VL.PowerUps.Combo;
+namespace VL.PowerUps.Summon;
 
 /// <summary>
 /// Adds patches to the dictionary of the user: choose them, look at what was found, keep it. Nothing is stored before that.
@@ -34,7 +34,7 @@ sealed class DictionaryDialog : Form
     DictionaryDialog()
     {
         SuspendLayout();
-        Text = "Combo dictionary";
+        Text = "Dictionary of Summon";
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96, 96);
         Font = SystemFonts.MessageBoxFont!;
@@ -99,7 +99,7 @@ sealed class DictionaryDialog : Form
         }
     }
 
-    void ShowTotal(string before) => _status.Text = $"{before}Combo knows {_habits.Count:N0} habits, {_habits.OwnCount:N0} of them are in your own file. Choose patches to add, or drop them here.";
+    void ShowTotal(string before) => _status.Text = $"{before}Summon knows {_habits.Count:N0} habits, {_habits.OwnCount:N0} of them are in your own file. Choose patches to add, or drop them here.";
 
     void ChooseFiles()
     {

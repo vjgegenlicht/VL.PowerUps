@@ -20,15 +20,55 @@ Requires vvvv gamma 8.0 or newer.
 | High Score | | Counts how far your mouse travels, what you place and what you regret, with records and achievements. |
 | Live View | the pulse button in the Minimap | Shows events, nulls and what doesn't run in the patch. |
 
-Three more are tools for the link you are drawing. **Hold the keys and they are there, let go and they are gone.** Without the keys, drawing a link is what it always was.
+Two more are tools for the link you are drawing. **Hold the keys and they are there, let go and they are gone.** Without the keys, drawing a link is what it always was.
 
 | Tool | While you draw a link, hold | What it does |
 |---|---|---|
 | Radar | <kbd>Ctrl</kbd>+<kbd>Shift</kbd> | Snaps to matching pins in the direction you drag. |
 | Link Portal | <kbd>Ctrl</kbd>+<kbd>Alt</kbd> | Takes the link along into nested patches and makes the pins on the way. |
-| Combo | <kbd>Tab</kbd> | A ring around the mouse with what usually comes next. |
+
+**To try out:** [Summon](#summon), a node browser in the patch. It is off at first, and then nothing of it is there. Switch it on in the settings, under **General**.
 
 An empty shortcut means that there is none at first. You can give every power-up its own in the settings.
+
+## Without the mouse
+
+Open a power-up with its key, in the inventory or with a shortcut, and the keyboard is in its window. Open it with the mouse, and you just keep patching. If the window is open already, the same key leads into it, and from there it closes it. The Minimap is the exception: <kbd>Alt</kbd>+<kbd>M</kbd> only shows and hides it, <kbd>Alt</kbd>+<kbd>W</kbd> <kbd>1</kbd> leads into it.
+
+These work in every window. A frame shows where you are:
+
+| Key | Left hand | |
+|---|---|---|
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> | <kbd>W</kbd> <kbd>S</kbd> <kbd>A</kbd> <kbd>D</kbd> | Go to the next row or button |
+| <kbd>Enter</kbd> | <kbd>E</kbd> or <kbd>Space</kbd> | Click |
+| <kbd>Menu</kbd> or <kbd>Shift</kbd>+<kbd>F10</kbd> | <kbd>F</kbd> | The right-click menu, with the settings |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | | One after the other |
+| <kbd>Page Up</kbd> <kbd>Page Down</kbd> <kbd>Home</kbd> <kbd>End</kbd> | | Scroll |
+| <kbd>Esc</kbd> | <kbd>Q</kbd> | Back to the patch. A floating window closes |
+| <kbd>F1</kbd> | | Shows the keys of the window |
+
+Some windows have more:
+
+| Window | Key | |
+|---|---|---|
+| Tab Deck | <kbd>X</kbd> or <kbd>Delete</kbd> | Close the tab. On the name of a document: all of its tabs |
+| | <kbd>C</kbd> | Keep it open |
+| | <kbd>R</kbd> | Bring back what was closed last |
+| | <kbd>Ctrl</kbd>+<kbd>←</kbd> / <kbd>→</kbd> | Move the tab |
+| Cooldown | <kbd>Space</kbd> or <kbd>E</kbd> | Start, pause, go on |
+| | <kbd>→</kbd> / <kbd>←</kbd> | Work / break |
+| | <kbd>↑</kbd> / <kbd>↓</kbd> | Longer / shorter |
+| | <kbd>R</kbd>, <kbd>X</kbd> | The full time again, stop |
+| Minimap | Arrows | Move the patch |
+| | <kbd>Z</kbd> / <kbd>X</kbd>, or <kbd>+</kbd> / <kbd>−</kbd> | Zoom |
+| | <kbd>M</kbd>, <kbd>F</kbd>, <kbd>G</kbd> | Next mode, filters, fog of war |
+| | <kbd>1</kbd> to <kbd>4</kbd> | Filter banks. With <kbd>Ctrl</kbd> to save, with <kbd>Shift</kbd> for their menu |
+| | <kbd>Tab</kbd>, <kbd>E</kbd> | Next match, or next definition. Open the definition |
+| Fast Travel | <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>−</kbd> | Zoom. Letters are for searching there |
+| | <kbd>Ctrl</kbd>+<kbd>Home</kbd> | To the root |
+| Inventory | <kbd>F</kbd> | Settings of the slot |
+
+Radar and Link Portal need a link in the hand, and that one is drawn with the mouse. [Summon](#summon) can place and connect nodes without it, if you switched it on.
 
 ## Settings
 
@@ -274,30 +314,100 @@ It can't cost you any work:
 - Forced and Fun wait until you didn't touch mouse and keyboard for two seconds, and until vvvv is in front. They never start while you draw a link.
 - If you click the fun away within ten seconds, you're busy. Then the next time only the edge glows.
 
-### Combo
+### Summon
 
-Start a link from an output and hold <kbd>Tab</kbd>. Around the mouse appears a ring with what is usually connected there, at most six suggestions. The most frequent one is straight below, the next ones at the lower right and left.
+A node browser that is drawn into the patch. It works next to vvvv's own one, or in its place.
 
-- **Move towards one and let go of the key**: the node is placed there, with the link. The direction is enough, you don't have to reach it. After a while your hand knows the way.
-- **Tap** <kbd>Tab</kbd> instead of holding it, and the ring stays open. Then a click chooses.
-- Let go in the middle, or press <kbd>Esc</kbd>, and only the ring closes. The link is still in your hand.
-- One undo takes back the node and the link together.
+**It is off at first.** Choose **Power-up Settings** in vvvv's menu, and under **General** tick **Summon**. Then it has a page of its own there. As long as it is off, it takes no keys, reads no nodes and no dictionary, and vvvv works as always.
 
-- The suggestions come from a **dictionary** in the folder `habits`. It was made from published patches only: the libraries and help patches of vvvv, VL.Audio, VL.CEF, VL.OpenCV, VL.IO.OSC, VL.IO.WebSocket and VL.Fuse.
-- For a node that isn't in there, it suggests what others connect to an output with that name.
-- It only suggests what the document can use and where the types fit.
-- It looks downwards only, from an output to the next node. IO boxes aren't suggested.
-- vvvv draws some new nodes pale, for example **S+H** or **Switch**. They wait for a type, that's the same when you place them yourself.
+Press <kbd>Tab</kbd> in a patch, type, press <kbd>Enter</kbd>. What is chosen shows up in the patch before you take it, with its pins and links.
 
-**Add your own patches:** choose **Settings… > Combo > Dictionary: add patches…**. Choose files, a folder or the patch you're in, or drop them onto the window. You see what was found before anything is kept, then click **Add to my dictionary**. The ring uses it at once, and your habits count five times as much as the others.
+**It depends on what is under the mouse:**
 
-- **Combo never reads your patches by itself**, only those you choose there. Nothing leaves your computer.
+| Mouse on | |
+|---|---|
+| an empty place | Places it there. |
+| a link | Puts it into the link. Lists only what fits at both ends. |
+| a node | Puts another one in its place. Its other versions come first. Links stay if the pins have the same name, others move to a free pin that fits. |
+| a link in the hand | Connects it, whichever end it hangs on. What usually comes next is at the top. |
+
+<kbd>Backspace</kbd> in the empty field forgets about the link or node, and just places.
+
+**What you can type:**
+
+| Text | |
+|---|---|
+| `damper`, `skia circle`, `ks`, `keyboradstate` | A node. Initials and typos are fine. |
+| `0.5` `12` `1,2,3` `#f80` `"text` `C:\folder` `true` | An IO box with that value. Several numbers can be a vector or a spread. |
+| `float` `bang` `color` `spread string` | An IO box. <kbd>Tab</kbd> or a click on the switch changes between one value and a spread. |
+| `float Speed` `float 0.5` | An IO box with that label or value. |
+| `input Speed` `output Result` `pad Position` | A pin or pad with that name. |
+| `node Foo` `process Foo` `class Foo` `record Foo` | A new definition. `node` also places one of it. |
+| `// text`, or a web address | A comment. |
+| `fuse` | A library, see below. If the document doesn't use it yet, it can be added. |
+| `>texture` `<spread blur` | Only nodes with an output (`>`) or an input (`<`) of that type, alone or with a name. |
+
+**Without the mouse:** select a node, an IO box or a link and press <kbd>Shift</kbd>+<kbd>Tab</kbd>. It opens right there, for what comes after it. <kbd>Shift</kbd>+<kbd>Tab</kbd> again goes to the next place. What you place gets selected, so the same key goes on from there. With nothing selected the node goes to a free place in the middle. Everything that can be clicked has a key too, and the left hand can do it alone. Hold <kbd>Ctrl</kbd> or <kbd>Alt</kbd>, and the keys show up at the bottom.
+
+**Keys:**
+
+| Key | Left hand | |
+|---|---|---|
+| <kbd>Enter</kbd> | <kbd>Alt</kbd>+<kbd>E</kbd> | Takes it. |
+| <kbd>Shift</kbd>+<kbd>Enter</kbd> | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | Takes it and goes on: the next node is connected to this one. |
+| <kbd>Ctrl</kbd>+<kbd>1–9</kbd> |  | Takes that line. |
+| <kbd>↑</kbd> <kbd>↓</kbd> | <kbd>Alt</kbd>+<kbd>W</kbd> <kbd>Alt</kbd>+<kbd>S</kbd> | Up and down. In the empty field, ↑ on the first line brings back what you typed the last time. |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd> <kbd>Ctrl</kbd>+<kbd>↓</kbd> | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | To the previous or next section. |
+| <kbd>←</kbd> <kbd>→</kbd> | <kbd>Alt</kbd>+<kbd>A</kbd> <kbd>Alt</kbd>+<kbd>D</kbd> | All, ★, Process, Operation, Type, Region, New. A type is a class, record or interface, these are its members. New is everything that is no node. |
+| <kbd>Tab</kbd> |  | Goes into the library or category that is offered. With an IO box: one value or a spread. |
+| <kbd>Backspace</kbd> | <kbd>Alt</kbd>+<kbd>Q</kbd> | One step back. Backspace does that once the field is empty. |
+| <kbd>Shift</kbd>+<kbd>Tab</kbd> | <kbd>Alt</kbd>+<kbd>C</kbd> | The next place for the node: after each output, instead of the node, before each input, on its own. Places where nothing fits are skipped. With Alt+Shift+C the other way round. |
+| <kbd>Alt</kbd>+<kbd>1–9</kbd> |  | Switches a label on or off. |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1–9</kbd> |  | Removes a label. |
+| <kbd>Alt</kbd>+<kbd>0</kbd> |  | All labels off, and back on again. |
+|  | <kbd>Alt</kbd>+<kbd>R</kbd> | Brings back what you typed the last time, at any moment. |
+| <kbd>Ctrl</kbd>+<kbd>D</kbd> |  | Makes the node a favorite, or not any more. |
+| <kbd>Ctrl</kbd>+<kbd>Space</kbd> |  | Chooses several nodes, also from different searches. Enter then places them all in a row. |
+| <kbd>Ctrl</kbd>+<kbd>A</kbd> |  | Chooses all that were found. Again: none. |
+| <kbd>Ctrl</kbd>+<kbd>F</kbd> |  | More filters: advanced, experimental and obsolete nodes, and types of pins. |
+| <kbd>F2</kbd> <kbd>F3</kbd> <kbd>F4</kbd> |  | Advanced, experimental, obsolete nodes on or off. |
+| <kbd>Ctrl</kbd>+<kbd>Backspace</kbd> |  | Empties the field. |
+| <kbd>F1</kbd> |  | Opens the help patch of the node. |
+| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> |  | Opens vvvv's node browser with the same text. |
+| <kbd>Esc</kbd> |  | Closes it. |
+
+- **Instead of vvvv's node browser**: switch on **Use it instead of vvvv's node browser** in the options. Then a double-click on an empty place, a link or a node opens it too, and so does typing with a link in the hand. Double-clicks on IO boxes and with the right button stay with vvvv. It's off at first.
+- **Labels**: type `fuse` and press <kbd>Enter</kbd>, and it only looks in VL.Fuse. The library leaves a label below the field. Click it to switch it off and on, with its × you remove it. Several labels that are on add up. Go into a folder and the label goes along, so the next time you start where you left off. If you'd rather start with all nodes, choose that under **It opens** in the options. Up to six labels are kept, also when vvvv closes. A document that doesn't use the library doesn't show its label.
+- **Nothing gets lost behind a label**: what fits but isn't in it comes below, under **Elsewhere**.
+- **Favorites**: nodes with a star come first before you type, higher in a search, and the ★ tab lists only them.
+- **Advanced, experimental and obsolete nodes** are hidden at first, as in vvvv. That's more than half of all nodes. The last lines of the list tell how many there are, and switch them on. They are listed anyway if little else is found, if you typed the whole name, or if you took one before.
+- **Look around**: a library or category lists what is in it, step by step like folders.
+- **New libraries**: when a library arrives, its nodes are in the list at once, even while it is open. It is on top with the mark **new** until you use it. Installed libraries the document doesn't use come below, and <kbd>Enter</kbd> adds one. Those that aren't installed are listed last when you type their name, and are only downloaded from nuget.org after a second <kbd>Enter</kbd>. The order of its nodes comes from their names, and from what you take. What usually follows them comes from [the dictionary](#the-dictionary), which only changes when someone adds patches to it.
+- **All nodes of a category**: inside a category, the first line is **Place all**. It puts them into the patch in rows, one block for each category below it, at most 200, without the advanced ones. One undo takes them back. They run as soon as they are placed, so be careful with nodes that write files or open devices. Members of types are only included when you look at **Type**.
+- **The order** comes from how well the text fits, how often a node is used in [the dictionary](#the-dictionary), and how often you took it here.
+- **Before you type** it shows what usually comes next, and what you took lately.
+- **In a patch that only holds definitions** it only offers new definitions, groups and the like.
+- **What it can't do**: choosing between overloads of a node. It takes the one vvvv would take, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> lets you choose.
+- What you took is counted in `Documents\vvvv\gamma\VL.PowerUps.summon.json`: names of nodes, how often and when. Labels, stars and filters are in `VL.PowerUps.summon.view.json` next to it. Delete a file to start over.
+
+A search mostly takes 1 to 4 ms with 13,000 nodes (CoreLib, Skia, Stride and Fuse), and up to about 20 ms with a link, because then it checks types. The nodes are read once, in the background when you open it for the first time, which takes about a second. After that only what you edit is read again. While it is closed, it only looks at which key was pressed.
+
+#### The dictionary
+
+What usually comes next, and how common a node is, comes from a dictionary in the folder `habits`. It was made from published patches only: the libraries and help patches of vvvv, VL.Audio, VL.CEF, VL.OpenCV, VL.IO.OSC, VL.IO.WebSocket and VL.Fuse.
+
+- With a link from an output, up to six nodes are at the top under **Usually after …**. The link goes to the input it usually goes to.
+- For a node that is hardly in the dictionary, there is also what others connect to an output with that name.
+
+**Add your own patches:** choose **Settings… > Summon > Dictionary: add patches…**. Choose files, a folder or the patch you're in, or drop them onto the window. You see what was found before anything is kept, then click **Add to my dictionary**. It is used at once, and your habits count five times as much as the others.
+
+- **Summon never reads your patches by itself**, only those you choose there. Nothing leaves your computer.
 - A habit is only the names of two nodes and their pins, for example LFO, Phase, SineWave, Phase. No values, comments or file names.
 - Nodes that aren't from a library the dictionary knows are marked **maybe private** and not ticked. Tick a library if it is a public one.
 - The same patch counts only once, however often you add it.
 - What you add is in `Documents\vvvv\gamma\VL.PowerUps.combo.tsv`. Delete the file to start over.
 
-**Share it:** **Show my file** opens the folder. Copy the file into the folder `habits` of this package under another name. Combo reads every `.tsv` there and adds them up, so each person can have a file of their own. It is plain text with one habit per line, sorted: in how many patches it is, node, category, output, next node, its category, input, kind. Look through it before you give it away. All of it together loads in about 20 ms, when you open the ring for the first time.
+**Share it:** **Show my file** opens the folder. Copy the file into the folder `habits` of this package under another name. Summon reads every `.tsv` there and adds them up, so each person can have a file of their own. It is plain text with one habit per line, sorted: in how many patches it is, node, category, output, next node, its category, input, kind. Look through it before you give it away. All of it together loads in about 20 ms, when you open Summon for the first time.
 
 ### Tab Deck
 
@@ -413,12 +523,12 @@ src/VL.PowerUps/
   Playtime/
   HighScore/
   Cooldown/
-  Combo/
+  Summon/
   Inventory/            the slots of all power-ups
   LiveView/
   Import.cs             one line per power-up, makes its node available
 lib/                    the built DLL
-habits/                 the dictionary of Combo, one file per person or source
+habits/                 the dictionary of Summon, one file per person or source
 deployment/             nuspec
 icon.png                the package icon
 ```

@@ -128,6 +128,21 @@ public sealed class RespawnWindow : PowerUpWindow
         return default;
     }
 
+    protected override IEnumerable<ClickPlace> ClickPlaces => _targets.Select(t => new ClickPlace(t.Area, t.Target));
+    protected override void PointAt(object? target) => Hover(target is Target place ? place : default);
+    protected override void Press(object target, System.Drawing.Point at)
+    {
+        Run((Target)target, at);
+        if (IsByKeys) Hover((Target)target);
+    }
+    protected override void OpenMenu(object? target, System.Drawing.Point at) => ShowMenu(at);
+    protected override string? Hint => _hint;
+    protected override void ScrollBy(SKPoint at, float by)
+    {
+        _scroll += by * 96f / DeviceDpi;
+        Repaint();
+    }
+
     void Hover(Target target)
     {
         if (target == _hovered) return;
@@ -321,6 +336,7 @@ public sealed class RespawnWindow : PowerUpWindow
         bottom = height - (hasFooter ? FooterHeight : 0);
         canvas.Save();
         canvas.ClipRect(new SKRect(0, header, width, bottom));
+        Scrolled.Add(new SKRect(0, header * dpi, width * dpi, bottom * dpi));
         var end = _isProject ? DrawProject() : DrawTimeline();
         canvas.Restore();
         Fit.Bar(canvas, paint, new SKRect(0, header, width, bottom), _scroll, end + _scroll - header);

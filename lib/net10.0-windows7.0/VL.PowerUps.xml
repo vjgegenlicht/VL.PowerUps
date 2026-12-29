@@ -4,104 +4,6 @@
         <name>VL.PowerUps</name>
     </assembly>
     <members>
-        <member name="T:VL.PowerUps.Combo.ComboPowerUp">
-            <summary>
-            A tool for a link in the hand: hold its key, and around the mouse appears what usually comes next in vvvv's own patches. Move towards one and let go,
-            and it is placed there with the link connected. Only the direction counts. What a node offers is always in the same places, so after a while one doesn't have to read.
-            As long as no link is drawn, this costs two property reads per frame.
-            </summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.ComboPowerUp.Open">
-            <summary>Returns false if there is nothing to suggest. Then vvvv gets the key and opens the node browser.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.ComboPowerUp.Take">
-            <summary>The key was released, or the button pressed.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.ComboPowerUp.Draw(VL.Skia.CallerInfo,VL.Skia.SkiaControl,System.Action{SkiaSharp.SKCanvas,VL.PowerUps.Core.Painter,SkiaSharp.SKSize})">
-            <summary>In device independent pixels. An exception in here must not reach vvvv, it would stop drawing the patch.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.ComboPowerUp.Label(VL.PowerUps.Core.Painter,SkiaSharp.SKPoint,System.String,System.String,System.Boolean,System.Int32)">
-            <param name="side">1: it starts at that place, -1: it ends there, 0: it lies around it.</param>
-        </member>
-        <member name="T:VL.PowerUps.Combo.DictionaryDialog">
-            <summary>
-            Adds patches to the dictionary of the user: choose them, look at what was found, keep it. Nothing is stored before that.
-            Only nodes of public libraries are ticked at first, so nothing of a private project gets in by accident.
-            </summary>
-        </member>
-        <member name="T:VL.PowerUps.Combo.NodeName">
-            <summary>A node as it is written in a patch.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.NodeName.#ctor(System.String,System.String)">
-            <summary>A node as it is written in a patch.</summary>
-        </member>
-        <member name="T:VL.PowerUps.Combo.Move">
-            <summary>What was connected below a node: from which output, to which input of what.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Move.#ctor(VL.PowerUps.Combo.NodeName,System.String,System.String,System.String)">
-            <summary>What was connected below a node: from which output, to which input of what.</summary>
-        </member>
-        <member name="T:VL.PowerUps.Combo.Habits">
-            <summary>
-            The dictionary: which node usually comes below which. It comes from plain text files, those in the folder "habits" of the package
-            and the one of the user. Nothing is learned in the background, only the user adds patches, see <see cref="T:VL.PowerUps.Combo.DictionaryDialog"/>.
-            </summary>
-        </member>
-        <member name="P:VL.PowerUps.Combo.Habits.Version">
-            <summary>Changes when the user added something.</summary>
-        </member>
-        <member name="P:VL.PowerUps.Combo.Habits.PublicSources">
-            <summary>The files public libraries consist of. A node from anywhere else may be private.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Habits.After(VL.PowerUps.Combo.NodeName)">
-            <summary>What usually comes after a node, the most frequent first. If it was never used, what comes after its relatives:
-            those with the same name in the same main category, like the Damper of Animation and the one of Animation.FrameBased.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Habits.AfterAny(System.String)">
-            <summary>What usually comes after an output with this name, whatever the node is. A guess for nodes nobody has used yet.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Habits.AddToOwn(VL.PowerUps.Combo.Habits.Contents)">
-            <summary>Adds to the file of the user. Returns how many habits it has now. Fails with an IOException if it can't be written.</summary>
-        </member>
-        <member name="T:VL.PowerUps.Combo.Habits.Contents">
-            <summary>
-            What is in a file. One habit per line, sorted, with tabs in between: how many patches do it, node, its category, output, next node,
-            its category, input, kind. That is easy to read, compare and merge, and loads fast.
-            </summary>
-        </member>
-        <member name="P:VL.PowerUps.Combo.Habits.Contents.Sources">
-            <summary>Where the nodes come from.</summary>
-        </member>
-        <member name="P:VL.PowerUps.Combo.Habits.Contents.Patches">
-            <summary>Marks of the patches in it, so that none counts twice. They don't tell which patches these are.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Habits.Contents.Read(System.String)">
-            <summary>Null if there is none.</summary>
-        </member>
-        <member name="T:VL.PowerUps.Combo.Harvest">
-            <summary>What was found in the patches the user chose, before any of it is kept.</summary>
-        </member>
-        <member name="T:VL.PowerUps.Combo.Harvest.Origin">
-            <param name="Source">The file the node comes from.</param>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Harvest.Origin.#ctor(VL.PowerUps.Combo.NodeName,System.String,System.String)">
-            <param name="Source">The file the node comes from.</param>
-        </member>
-        <member name="P:VL.PowerUps.Combo.Harvest.Origin.Source">
-            <summary>The file the node comes from.</summary>
-        </member>
-        <member name="P:VL.PowerUps.Combo.Harvest.Habits">
-            <summary>In how many patches each one is.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Harvest.IsOwn(System.String)">
-            <summary>One of the patches themselves, so what comes from there isn't public, even if a library has a file with that name.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Harvest.From(System.Collections.Generic.IEnumerable{System.String},System.Collections.Generic.IReadOnlySet{System.String},System.Threading.CancellationToken)">
-            <param name="known">The marks of patches that are in the dictionary already.</param>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Harvest.Take(System.Collections.Generic.IReadOnlySet{System.String})">
-            <summary>What is left if only nodes from these files are allowed. A habit needs both of its nodes.</summary>
-        </member>
         <member name="T:VL.PowerUps.Cooldown.CooldownPowerUp">
             <summary>
             A timer for work and breaks. One chooses each time by hand, and choosing starts it. When the work time is up, something happens on the
@@ -370,6 +272,15 @@
         <member name="M:VL.PowerUps.Core.ActivePatch.Select(VL.Model.ElementId)">
             <summary>Selects an element of this patch, and nothing else.</summary>
         </member>
+        <member name="M:VL.PowerUps.Core.ActivePatch.ViewsAt(System.Windows.Forms.Control,System.Drawing.Point)">
+            <summary>The names of vvvv's views at a place in the window, for what one can't see in the document: labels, editors. Null if this vvvv version doesn't tell.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.ActivePatch.EditName(VL.Model.ElementId)">
+            <summary>Lets the user type a name for something new.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.ActivePatch.NewNode(VL.Model.Canvas,System.Drawing.PointF,System.String)">
+            <summary>A new process definition, and one of it at that place.</summary>
+        </member>
         <member name="P:VL.PowerUps.Core.ActivePatch.Connectables">
             <summary>All pins, pads and so on that vvvv shows in this patch, where they are and what they belong to.</summary>
         </member>
@@ -609,6 +520,9 @@
         <member name="M:VL.PowerUps.Core.PowerUp`1.Toggle(`0)">
             <param name="open">The window if it is open.</param>
         </member>
+        <member name="P:VL.PowerUps.Core.PowerUp`1.GoesIn">
+            <summary>Who opens it with a key wants to use it. Not so with a window that is always there.</summary>
+        </member>
         <member name="M:VL.PowerUps.Core.PowerUp`1.PlaceInCorner(`0)">
             <summary>The first time, a window goes to the top right corner of the patch. After that vvvv remembers its place.</summary>
         </member>
@@ -620,8 +534,14 @@
         <member name="P:VL.PowerUps.Core.PowerUpInfo.Name">
             <summary>As in the menu. Don't change it between versions, the settings use it too.</summary>
         </member>
+        <member name="P:VL.PowerUps.Core.PowerUpInfo.Invitation">
+            <summary>What the user reads before trying it. Such a one is off at first, and nothing shows that it exists, except for one line in the settings. Null for all others.</summary>
+        </member>
         <member name="P:VL.PowerUps.Core.PowerUpInfo.Toggle">
             <summary>Opens or closes its window. Null for those without one, and until vvvv started it.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpInfo.IsByKeys">
+            <summary>True while a key in the inventory calls <see cref="P:VL.PowerUps.Core.PowerUpInfo.Toggle"/>: then it goes into a window that is open already.</summary>
         </member>
         <member name="M:VL.PowerUps.Core.PowerUpInfo.Of(System.String)">
             <param name="entry">A menu entry. It can have a part after a colon.</param>
@@ -632,9 +552,13 @@
             Unlike the SkiaWindow node of VL.HDE, which repaints every frame, it paints only after <see cref="M:VL.PowerUps.Core.PowerUpWindow.Repaint"/>.
             A power-up stays open all day next to the patch, so while nothing changes it should cost nothing.
             </summary>
+            <summary>
+            Everything one can click, without the mouse: the arrow keys or WASD go from one place to the next, Enter or E clicks, F opens the menu, Q or Escape leads back to the patch.
+            A window only has to tell its places. Until a key is pressed in it, this does nothing.
+            </summary>
         </member>
         <member name="P:VL.PowerUps.Core.PowerUpWindow.IsPointed">
-            <summary>The mouse is over the window. What one can click shows up then, the rest of the time it would only be in the way.</summary>
+            <summary>The mouse is over the window, or the keyboard is in it. What one can click shows up then, the rest of the time it would only be in the way.</summary>
         </member>
         <member name="P:VL.PowerUps.Core.PowerUpWindow.IsTool">
             <summary>A tool leaves when it is done or with Escape, unless it is docked.</summary>
@@ -656,6 +580,61 @@
         </member>
         <member name="M:VL.PowerUps.Core.PowerUpWindow.ProcessCmdKey(System.Windows.Forms.Message@,System.Windows.Forms.Keys)">
             <summary>Editor shortcuts keep working while this window has the focus.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Core.PowerUpWindow.ClickPlace">
+            <param name="Area">In the pixels of the window.</param>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.ClickPlace.#ctor(SkiaSharp.SKRect,System.Object)">
+            <param name="Area">In the pixels of the window.</param>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.ClickPlace.Area">
+            <summary>In the pixels of the window.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.ClickPlaces">
+            <summary>What can be clicked, as it was drawn the last time. What lies on something else comes later.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.Scrolled">
+            <summary>The parts that can be scrolled, in pixels. Filled while drawing.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.StartPlace">
+            <summary>Where it starts, or null for the first place.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.SkipsInner">
+            <summary>Buttons on top of something else are left out. Then the window has keys for them.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.OwnKeys">
+            <summary>What F1 says about the keys only this window has, one per line.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.PointAt(System.Object)">
+            <summary>As if the mouse was there. Null: it left.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.ScrollBy(SkiaSharp.SKPoint,System.Single)">
+            <param name="by">In pixels, positive is down.</param>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.Hint">
+            <summary>What the tooltip says about the current place.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.PressKey(System.Windows.Forms.Keys,System.Boolean)">
+            <summary>Keys only this window has. Comes before all others.</summary>
+            <param name="isByKeys">Whether the user works in here with the keyboard. Otherwise the keys are most likely meant for the patch.</param>
+        </member>
+        <member name="P:VL.PowerUps.Core.PowerUpWindow.TakesKeys">
+            <summary>False for a window that has its own way with the keyboard.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.Begin">
+            <summary>The keyboard goes into the window.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.EndKeys">
+            <summary>The mouse has it again, or another window.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.Stay(System.Action)">
+            <summary>Does something that may open another patch, and stays in this window.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.Find">
+            <summary>Where the current place is by now. If it is gone, the closest one takes over.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Core.PowerUpWindow.DrawPlace(SkiaSharp.SKCanvas)">
+            <summary>After the window was drawn: a frame around the current place.</summary>
         </member>
         <member name="T:VL.PowerUps.Core.RoundButtons">
             <summary>
@@ -707,6 +686,9 @@
         <member name="M:VL.PowerUps.Core.SettingsDialog.Open(System.Windows.Forms.IWin32Window,VL.PowerUps.Core.PowerUpInfo)">
             <param name="powerUp">Whose page to show first. Null for the general one.</param>
         </member>
+        <member name="M:VL.PowerUps.Core.SettingsDialog.List">
+            <summary>One that was listed stays until the window closes, so that nothing jumps when it is switched off.</summary>
+        </member>
         <member name="M:VL.PowerUps.Core.SettingsDialog.Check">
             <summary>Marks what is used twice, by another power-up of the same kind or by vvvv. Those that are off don't use any.</summary>
         </member>
@@ -727,6 +709,9 @@
         </member>
         <member name="M:VL.PowerUps.Core.Sheet`1.TargetAt(System.Drawing.Point)">
             <param name="point">In the pixels of the window.</param>
+        </member>
+        <member name="P:VL.PowerUps.Core.Sheet`1.Targets">
+            <summary>In the pixels of the window.</summary>
         </member>
         <member name="M:VL.PowerUps.Core.Sheet`1.Scroll(SkiaSharp.SKRect,System.Single@,System.Func{System.Single,System.Single})">
             <summary>Draws something that may be higher than its place. It gets where to start and returns where it ended.</summary>
@@ -751,8 +736,8 @@
         </member>
         <member name="M:VL.PowerUps.Core.Tracers.Prepare(System.Collections.Generic.IEnumerable{VL.Model.Element})">
             <summary>
-            vvvv copies the whole list of a tracer for each element it wasn't asked for before. With thousands of nodes that takes minutes and
-            makes gigabytes of garbage. This adds all of them with one copy. Afterwards Observe only has to look them up.
+            vvvv copies the whole list of a tracer for each element it wasn't asked for before. With 5000 nodes that is about 0.4 s and
+            800 MB of garbage. This adds all of them with one copy. Afterwards Observe only has to look them up.
             </summary>
         </member>
         <member name="T:VL.PowerUps.FastTravel.PlacedNode">
@@ -1241,6 +1226,9 @@
         <member name="P:VL.PowerUps.Inventory.InventoryWindow.Item.PowerUp">
             <summary>Null for the settings.</summary>
         </member>
+        <member name="M:VL.PowerUps.Inventory.InventoryWindow.Take(VL.PowerUps.Inventory.InventoryWindow.Item,System.Boolean,System.Boolean)">
+            <param name="byKeys">Goes into a window that is open, instead of closing it.</param>
+        </member>
         <member name="T:VL.PowerUps.Inventory.PixelIcons">
             <summary>Pictures of 8 x 8 pixels for the slots.</summary>
         </member>
@@ -1675,6 +1663,9 @@
         </member>
         <member name="M:VL.PowerUps.Minimap.DefinitionLabels.At(SkiaSharp.SKPoint)">
             <summary>The definition or group at that point of the map.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Minimap.DefinitionLabels.Places">
+            <summary>Those one can go into, row by row.</summary>
         </member>
         <member name="M:VL.PowerUps.Minimap.DefinitionLabels.Draw(SkiaSharp.SKCanvas,System.Func{VL.PowerUps.Minimap.PatchShapes.Definition,System.Nullable{System.ValueTuple{SkiaSharp.SKColor,System.String}}})">
             <summary>Draws those that have a time again, with its color, and the time behind the name.</summary>
@@ -2804,6 +2795,544 @@
         <member name="M:VL.PowerUps.SavePoint.UnsavedDocuments.Pause">
             <summary>Lets go of all documents until the next Tick.</summary>
         </member>
+        <member name="T:VL.PowerUps.Summon.DictionaryDialog">
+            <summary>
+            Adds patches to the dictionary of the user: choose them, look at what was found, keep it. Nothing is stored before that.
+            Only nodes of public libraries are ticked at first, so nothing of a private project gets in by accident.
+            </summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.NodeName">
+            <summary>A node as it is written in a patch.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.NodeName.#ctor(System.String,System.String)">
+            <summary>A node as it is written in a patch.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Move">
+            <summary>What was connected below a node: from which output, to which input of what.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Move.#ctor(VL.PowerUps.Summon.NodeName,System.String,System.String,System.String)">
+            <summary>What was connected below a node: from which output, to which input of what.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Habits">
+            <summary>
+            The dictionary: which node usually comes below which. It comes from plain text files, those in the folder "habits" of the package
+            and the one of the user. Nothing is learned in the background, only the user adds patches, see <see cref="T:VL.PowerUps.Summon.DictionaryDialog"/>.
+            </summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Habits.Version">
+            <summary>Changes when the user added something.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Habits.PublicSources">
+            <summary>The files public libraries consist of. A node from anywhere else may be private.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Habits.OwnFile">
+            <summary>Named after Combo, the ring of suggestions this was made for. People may have such a file, so the name stays.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Habits.Get">
+            <summary>Read when one needs it for the first time and after the user added something.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Habits.Popularity(VL.PowerUps.Summon.NodeName)">
+            <summary>How often a node is used, above and below others.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Habits.After(VL.PowerUps.Summon.NodeName)">
+            <summary>What usually comes after a node, the most frequent first. If it was never used, what comes after its relatives:
+            those with the same name in the same main category, like the Damper of Animation and the one of Animation.FrameBased.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Habits.AfterAny(System.String)">
+            <summary>What usually comes after an output with this name, whatever the node is. A guess for nodes nobody has used yet.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Habits.AddToOwn(VL.PowerUps.Summon.Habits.Contents)">
+            <summary>Adds to the file of the user. Returns how many habits it has now. Fails with an IOException if it can't be written.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Habits.Contents">
+            <summary>
+            What is in a file. One habit per line, sorted, with tabs in between: how many patches do it, node, its category, output, next node,
+            its category, input, kind. That is easy to read, compare and merge, and loads fast.
+            </summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Habits.Contents.Sources">
+            <summary>Where the nodes come from.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Habits.Contents.Patches">
+            <summary>Marks of the patches in it, so that none counts twice. They don't tell which patches these are.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Habits.Contents.Read(System.String)">
+            <summary>Null if there is none.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Harvest">
+            <summary>What was found in the patches the user chose, before any of it is kept.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Harvest.Origin">
+            <param name="Source">The file the node comes from.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Harvest.Origin.#ctor(VL.PowerUps.Summon.NodeName,System.String,System.String)">
+            <param name="Source">The file the node comes from.</param>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Harvest.Origin.Source">
+            <summary>The file the node comes from.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Harvest.Habits">
+            <summary>In how many patches each one is.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Harvest.IsOwn(System.String)">
+            <summary>One of the patches themselves, so what comes from there isn't public, even if a library has a file with that name.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Harvest.From(System.Collections.Generic.IEnumerable{System.String},System.Collections.Generic.IReadOnlySet{System.String},System.Threading.CancellationToken)">
+            <param name="known">The marks of patches that are in the dictionary already.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Harvest.Take(System.Collections.Generic.IReadOnlySet{System.String})">
+            <summary>What is left if only nodes from these files are allowed. A habit needs both of its nodes.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Library">
+            <param name="IsInstalled">Otherwise vvvv only knows that it exists, and gets it from the internet.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Library.#ctor(System.String,System.Boolean,System.String)">
+            <param name="IsInstalled">Otherwise vvvv only knows that it exists, and gets it from the internet.</param>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Library.IsInstalled">
+            <summary>Otherwise vvvv only knows that it exists, and gets it from the internet.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Libraries">
+            <summary>The libraries a document could use. vvvv's list has the installed ones, and those it knows from nuget.org.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Libraries.Missing(VL.Model.Document)">
+            <summary>Those the document doesn't use yet.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Libraries.InstalledCount">
+            <summary>Changes when one gets installed.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Libraries.NeedsRestart">
+            <summary>It is in use already in another version, or can't be exchanged while vvvv runs.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Maker">
+            <summary>
+            Puts nodes and other things into the patch. Each returns what to make current, all in one, so one undo takes it back.
+            They fail with an ArgumentException, InvalidOperationException or NullReferenceException if vvvv can't do that there.
+            </summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Maker.Made">
+            <summary>What was made. The user can type a name for it right away, if there is something to rename.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Maker.Made.#ctor(VL.Model.Solution,VL.Model.Element,System.Boolean)">
+            <summary>What was made. The user can type a name for it right away, if there is something to rename.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Maker.ReferenceTo(VL.Lang.Symbols.INodeDefinitionSymbol,VL.Lang.Symbols.Resolver)">
+            <summary>
+            How a patch names a node. Null if vvvv wouldn't find it by that.
+            By name and category, like its own node browser. That finds what comes from code as well, where vvvv's shorter way asks for each pin and then finds nothing.
+            With overloads vvvv takes the shortest one.
+            </summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Maker.Region(VL.PowerUps.Summon.Spot,VL.Model.Node,System.Drawing.PointF,System.Func{VL.Model.Element,System.Drawing.PointF})">
+            <summary>A link can go into a region through its border.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Maker.Replace(VL.Model.Node,VL.Model.ChoiceBasedNodeReference,VL.Lang.Symbols.INodeDefinitionSymbol)">
+            <summary>The links stay where the pins have the same names. The others go to a free pin of a type that fits, if there is one.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Maker.NameFrom(VL.PowerUps.Summon.Spot)">
+            <summary>A pin gets the name of what it is connected to.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.NodeKind">
+            <summary>What a node is. A type is a class, record or interface, and the node one of its members. New is everything that is no node, see <see cref="T:VL.PowerUps.Summon.Thing"/>.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Aspect">
+            <summary>What vvvv calls aspects: how its author marked a node.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.NodeEntry">
+            <summary>One node to choose. Its overloads are one entry.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.NodeEntry.Lower">
+            <summary>Lower case, for the search. The ending in brackets, like (Float32), is not a part of <see cref="P:VL.PowerUps.Summon.NodeEntry.BaseLength"/>.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.NodeEntry.Library">
+            <summary>The library it is from, for example VL.Fuse. The name of the document if it isn't in one.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.NodeEntry.Initials">
+            <summary>The first letters of the words: ks for KeyboardState.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.NodeEntry.Starts">
+            <summary>Where the words start.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.NodeEntry.Aspect">
+            <summary>vvvv hides all but None at first.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.NodeEntry.IsInternal">
+            <summary>Only for the document it is in, and its friends.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.NodeEntry.Takes">
+            <summary>The types of its inputs, in lower case, each one with a | in front.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Filter">
+            <summary>Only what is in a library, in a category and those below it, or in both.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Filter.#ctor(System.String,System.String)">
+            <summary>Only what is in a library, in a category and those below it, or in both.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.NodeIndex">
+            <summary>
+            All nodes a document can use, prepared for searching. What comes from a library is read once and kept as long as vvvv keeps the library,
+            so after an edit only the document itself is read again.
+            </summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.NodeIndex.Filters">
+            <summary>All libraries and categories one can stay in. The large ones first.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.NodeIndex.Aspects">
+            <summary>How many there are of each <see cref="T:VL.PowerUps.Summon.Aspect"/>.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.NodeIndex.Of(VL.Lang.Symbols.Scope)">
+            <summary>Can be called on any thread.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Search">
+            <summary>
+            Orders the nodes for a text. First how well the text matches, then what is usual: how often a node is used in the dictionary, how often the user took it here,
+            and what usually comes after the node at hand. Everything it needs is prepared, so one search takes about a millisecond.
+            </summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.#ctor(VL.PowerUps.Summon.NodeIndex,VL.PowerUps.Summon.Habits,VL.PowerUps.Summon.Usage,System.Collections.Generic.IReadOnlyDictionary{VL.PowerUps.Summon.NodeName,System.Int32},System.Collections.Generic.IReadOnlyList{VL.PowerUps.Summon.Filter},VL.PowerUps.Summon.Shelf)">
+            <summary>
+            Orders the nodes for a text. First how well the text matches, then what is usual: how often a node is used in the dictionary, how often the user took it here,
+            and what usually comes after the node at hand. Everything it needs is prepared, so one search takes about a millisecond.
+            </summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Search.Aside">
+            <summary>What the last search found as well, but isn't listed: advanced, experimental and obsolete ones. The best one first.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Search.Words">
+            <summary>The words without the types, for example "blur" for "blur &gt;texture".</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.Find(System.String,System.Boolean)">
+            <summary>The best one first.</summary>
+            <param name="isElsewhere">Only what the filters leave out.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.Split(System.Collections.Generic.List{System.ValueTuple{VL.PowerUps.Summon.NodeEntry,System.Single,System.Single}})">
+            <summary>Puts those aside that aren't listed. But a name that is typed completely is meant, if there is no other one like it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.IsListed(VL.PowerUps.Summon.NodeEntry)">
+            <summary>Also one that is marked as advanced, if the user took it before or gave it a star.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.Parse(System.String)">
+            <summary>Takes out the types a node has to take or give: &lt;float and &gt;texture.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.Browse">
+            <summary>Without a text: everything the filters leave, by category and name.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.Level(System.Collections.Generic.IReadOnlyCollection{VL.PowerUps.Summon.NodeEntry},System.String,System.String)">
+            <summary>One step into a category: the ones below it, and the nodes that are right there. Steps with only one way on are left out.</summary>
+            <param name="library">The folders stay in it, if there is one.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.Up(VL.PowerUps.Summon.Filter)">
+            <summary>One step out of a category. Empty if that was the last one, and null if there was nothing to step out of.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.Relatives(VL.PowerUps.Summon.NodeName)">
+            <summary>What could take the place of a node: its versions, nodes with the same name elsewhere, then its category.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.IsIn(VL.PowerUps.Summon.NodeEntry)">
+            <summary>In one of the filters, if there are any.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.FiltersFor(System.String)">
+            <summary>The libraries and categories the text could mean, at most two.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.Scattered(VL.PowerUps.Summon.NodeEntry,System.String)">
+            <summary>The letters are all there, in this order, starting with the first one: kbstate for KeyboardState. The fewer parts they are in, the better.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Search.Misspelled(System.ReadOnlySpan{System.Char},System.String)">
+            <summary>How many letters are wrong, missing, too many or swapped, compared with the start of the name. -1 for too many.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Shelf">
+            <summary>
+            What stays from one time to the next: the places the user worked in, the nodes with a star, whether advanced ones are listed, and which libraries aren't new any more.
+            In a file next to vvvv's settings. Several vvvv can change it, so each change is made in the file as it is by then.
+            </summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Shelf.Label">
+            <summary>A library or folder to stay in. It can be switched off without losing it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Shelf.Enter(VL.PowerUps.Summon.Filter)">
+            <summary>Only this one is on then. A step into a folder of a label that is on takes the label along.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Shelf.MoveTo(VL.PowerUps.Summon.Shelf.Label,VL.PowerUps.Summon.Filter)">
+            <summary>One step up. If there is one like that already, they become one.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Shelf.Shown">
+            <summary>For each <see cref="T:VL.PowerUps.Summon.Aspect"/>: whether it is listed like all others.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Shelf.IsNew(System.String)">
+            <summary>One that wasn't there the last time. At the very first time none is.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Shelf.Know(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>They aren't new any more.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Shelf.Write(System.Action{VL.PowerUps.Summon.Shelf.Contents})">
+            <summary>One after the other, in the background.</summary>
+        </member>
+        <member name="F:VL.PowerUps.Summon.SpotKind.Free">
+            <summary>On its own.</summary>
+        </member>
+        <member name="F:VL.PowerUps.Summon.SpotKind.After">
+            <summary>A link from an output goes to it.</summary>
+        </member>
+        <member name="F:VL.PowerUps.Summon.SpotKind.Before">
+            <summary>A link goes from it to an input.</summary>
+        </member>
+        <member name="F:VL.PowerUps.Summon.SpotKind.Between">
+            <summary>In the middle of a link.</summary>
+        </member>
+        <member name="F:VL.PowerUps.Summon.SpotKind.Instead">
+            <summary>Takes the place of a node, and its links.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Spot">
+            <summary>Where the new node goes, and so what it has to fit to.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Spot.Source">
+            <summary>What the link comes from.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Spot.Sink">
+            <summary>What the link goes to.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Spot.Label">
+            <summary>For the user, like "after LFO". Empty for a free one.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Spot.Expect(System.Collections.Generic.IEnumerable{VL.PowerUps.Summon.Move})">
+            <summary>What usually comes after it, the most frequent first. Only before anything else is asked.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Spot.At(VL.PowerUps.Core.ActivePatch,VL.Model.Canvas,System.Drawing.PointF)">
+            <summary>What is under the mouse: a node, a link, or nothing.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Spot.ElementAt(VL.Model.Canvas,System.Drawing.PointF)">
+            <summary>The node, IO box, pin or comment there. A region counts only at its bars, inside it is a place like the patch.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Spot.In(VL.Model.Solution)">
+            <summary>The same in another version of the document. Null if it isn't there any more.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Spot.PinsFor(VL.PowerUps.Summon.NodeEntry)">
+            <summary>The pins the links go to. Null if the node doesn't fit.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Spot.LinkType">
+            <summary>What an IO box at the link has to be. Null if it can be anything.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.SummonPowerUp">
+            <summary>
+            A fast way to place nodes, IO boxes, pins and all the rest: a key, a few letters, Enter. It is drawn into the patch, so nothing has to open, and a link in the hand stays there.
+            It looks at what is under the mouse: a link gets the node into it, and a node gets another one in its place. What is chosen shows up in the patch before it is taken.
+            vvvv's own node browser stays as it is, and one key hands over to it. As long as this one is closed, it only looks at keys and double clicks that go to the patch.
+            </summary>
+            <summary>Everything without the mouse: it opens at what is selected, and one key goes through the places where the new node can go.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Forget">
+            <summary>Switched off, nothing of it stays in memory.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.IsEditingText(System.Windows.Forms.Control)">
+            <summary>vvvv edits labels and values in the same window, then the key belongs to the text.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Open(VL.Skia.SkiaControl,VL.PowerUps.Summon.Spot,System.Drawing.Point)">
+            <param name="spot">Null: what is under the mouse.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Go(VL.PowerUps.Summon.Spot,VL.Model.Solution)">
+            <summary>The next node goes there. Returns the node before it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.OpenWithLink">
+            <summary>With the link in the hand, whichever end it hangs on.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Continue(System.Windows.Forms.Message@)">
+            <summary>Someone starts to type with a link in the hand.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Prepare">
+            <summary>The nodes are read in the background. Nearly always that's done in the next frame.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.SummonPowerUp.Area">
+            <summary>Something to click, and what it says when the mouse is on it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Area.#ctor(SkiaSharp.SKRect,System.String,System.Action,System.String)">
+            <summary>Something to click, and what it says when the mouse is on it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawGhost(SkiaSharp.SKCanvas,VL.PowerUps.Core.Painter,VL.PowerUps.Core.ActivePatch)">
+            <summary>Returns the area it needs, in the pixels of the window, so that the list doesn't cover it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Pill(VL.PowerUps.Core.Painter,System.String,System.Single,System.Single,System.Single,System.Single,System.Boolean,System.Single,System.Boolean,System.Single)">
+            <summary>A name in a pill. It is filled if it is on.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawField(VL.PowerUps.Core.Painter)">
+            <summary>Where it goes, and what is typed.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.ShortName(VL.PowerUps.Summon.Filter)">
+            <summary>VL.Fuse and then the folder in it. The way in between is in the list.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawLabels(VL.PowerUps.Core.Painter,System.Single)">
+            <summary>The places one was in. A click switches one on or off.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawInfo(VL.PowerUps.Core.Painter,SkiaSharp.SKRect)">
+            <summary>What the line does, or what is under the mouse. And the keys that help right now.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.DrawPinList(VL.PowerUps.Core.Painter,System.String,System.Collections.Immutable.ImmutableArray{VL.Lang.Symbols.IPinDefinitionSymbol},System.String,System.Single,System.Single,System.Single)">
+            <summary>The names with their types in pale. The one the link goes to stands out.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Listen(System.Windows.Forms.Message@)">
+            <summary>Closed. Every message of the editor comes along here, so the cheap questions first.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.IsShortcut(System.Windows.Forms.Message@)">
+            <summary>While a link is drawn, vvvv has a use for these.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.SwitchSpread">
+            <summary>One value, or a spread of them.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Translate(System.Windows.Forms.Message@)">
+            <summary>Windows makes a letter of the key, for any keyboard layout. It arrives as the next message.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.SummonPowerUp.IsOpen">
+            <summary>The keys belong to it then, also those that mean something else in another power-up.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.PlacesOf(VL.Model.Element,VL.PowerUps.Core.ActivePatch)">
+            <summary>After each output, in its place, before each input, on its own.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.PlaceFor(VL.PowerUps.Summon.Spot,VL.PowerUps.Core.ActivePatch)">
+            <summary>So that the link is straight. Null: where it is now.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Clear(VL.PowerUps.Core.ActivePatch,System.Drawing.PointF)">
+            <summary>Further down, until nothing is there.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Turn(System.Int32,System.Int32)">
+            <summary>The next place. What is typed stays.</summary>
+            <param name="left">How many places are still to be tried, if nothing fits. 0: all.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.ChooseAll">
+            <summary>Everything that "Place all" would place, or nothing.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Jump(System.Int32)">
+            <summary>To the next title, or to the start and end if there is none.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Arrive">
+            <summary>The nodes for the new place are there. If none of them is what was typed, it goes on to the one after it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.PressWithAlt(System.Windows.Forms.Keys,System.Boolean)">
+            <summary>The left hand does it all. Returns false if the key isn't one of these.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.SummonPowerUp.HeldKeys">
+            <summary>What one can press with the key that is held. Null if it is none of the two.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.SummonPowerUp.Inside">
+            <summary>The one folder one is in. Null if there are several, or none.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.SwitchLabels">
+            <summary>All nodes, or back to where one was.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.GoBack">
+            <summary>One step back: out of the folder, out of the library, then away from the link or node.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Leave">
+            <summary>Forgets about the link or node, and just places.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.SummonPowerUp.Row">
+            <param name="Filter">A library or folder to step into.</param>
+            <param name="Aspect">Lists the nodes that are marked like this. The note says how many.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Row.#ctor(VL.PowerUps.Summon.SummonPowerUp.RowKind,VL.PowerUps.Summon.NodeEntry,VL.PowerUps.Summon.Filter,System.String,VL.PowerUps.Summon.Thing,VL.PowerUps.Summon.Library,VL.PowerUps.Summon.Aspect)">
+            <param name="Filter">A library or folder to step into.</param>
+            <param name="Aspect">Lists the nodes that are marked like this. The note says how many.</param>
+        </member>
+        <member name="P:VL.PowerUps.Summon.SummonPowerUp.Row.Filter">
+            <summary>A library or folder to step into.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.SummonPowerUp.Row.Aspect">
+            <summary>Lists the nodes that are marked like this. The note says how many.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.AddNodes(System.String,System.Collections.Generic.IEnumerable{VL.PowerUps.Summon.NodeName},System.Int32)">
+            <summary>Nodes with a title above, if any of them can be used here.</summary>
+            <returns>How many.</returns>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Suggest">
+            <summary>Nothing typed yet.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Browse">
+            <summary>What is in the libraries and folders: the next folders, then the nodes that are right there.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.AddPlaces(System.String,System.Boolean,System.Collections.Generic.List{VL.PowerUps.Summon.Library})">
+            <summary>Libraries and folders with that name, one place below the best node, so that Enter still takes that. But whoever types the name of a library means it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.AddAside(System.Boolean)">
+            <summary>Tells about the nodes that are marked as advanced and so on. If there is little else, the best ones are listed.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Fitting(System.Collections.Generic.List{System.ValueTuple{VL.PowerUps.Summon.NodeEntry,System.Single}})">
+            <summary>Only as many as can be looked at. Whether types fit takes longer than all the rest, so it stops in time.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Move(System.Int32)">
+            <summary>One line goes around, titles are left out.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Take(System.Boolean)">
+            <param name="goesOn">Stay open for the next node, which gets connected to this one.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.PatchFor(VL.PowerUps.Summon.Spot,VL.Model.Solution)">
+            <summary>The region at that place, or the patch. A link can't go into every region, then it stays outside.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.PlaceOf(VL.Model.Element)">
+            <summary>Where vvvv shows an element. New ones only know it themselves.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.SummonPowerUp.Together">
+            <summary>What "Place all" means. A member of a type can't do anything without one, so it is only there if the user looks at those.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Choose(System.Int32)">
+            <summary>Marks a node, to place it together with others. It stays marked while one looks for the next.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.PlaceAll(System.Collections.Generic.IEnumerable{VL.PowerUps.Summon.NodeEntry},System.Boolean)">
+            <summary>In rows like a text.</summary>
+            <param name="isSorted">One block for each category, otherwise in the given order.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.WidthOf(VL.Lang.Symbols.INodeDefinitionSymbol)">
+            <summary>vvvv only knows it after drawing the node: by its name or by its pins.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.AddLibrary(VL.PowerUps.Summon.Library)">
+            <summary>The document uses the library from then on, and the list stays in it.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Help">
+            <summary>The help patch of the node. For that vvvv needs one in a patch, so it gets one that never becomes current.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.HandOver">
+            <summary>For what this one can't do, like choosing an overload. The text goes along.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Thing">
+            <summary>Something else than a node: an IO box, a pin, a definition, a comment.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Thing.#ctor(VL.PowerUps.Summon.ThingKind,System.String,System.String,System.String[])">
+            <summary>Something else than a node: an IO box, a pin, a definition, a comment.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Thing.Text">
+            <summary>What it will be called, or the text of the comment.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Thing.IsFixed">
+            <summary>The type is given by the link.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Thing.OtherType">
+            <summary>One that isn't in the list of boxes, for a link that needs it.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Box">
+            <summary>A type an IO box can show.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Box.#ctor(System.String,VL.Model.TypeReference,System.String[])">
+            <summary>A type an IO box can show.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Box.ParseSpread(System.String)">
+            <summary>With several values, or with one if there are none. Null if one of them isn't valid.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Things.For(VL.Model.Patch,VL.PowerUps.Summon.Spot)">
+            <summary>What can be made at that place.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Things.Find(System.Collections.Generic.IReadOnlyList{VL.PowerUps.Summon.Thing},System.String)">
+            <summary>
+            What the text could mean, and how well it matches, on the scale of <see cref="T:VL.PowerUps.Summon.Search"/>. A value makes an IO box that has it. "process Foo" and "input Speed" give the name along.
+            </summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Things.Named(System.Collections.Generic.IReadOnlyList{VL.PowerUps.Summon.Thing},System.String)">
+            <summary>For a text that is no node: what could get that name.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Things.ReadColor(System.String)">
+            <summary>#F80, #FF8800, #FF880080 (the last two are alpha), or four numbers.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Usage">
+            <summary>Which nodes the user took with this tool, how often and when. Only their names, in a file next to vvvv's settings. Nothing else is recorded.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Usage.Recent">
+            <summary>The latest first.</summary>
+        </member>
         <member name="T:VL.PowerUps.TabDeck.Tab">
             <summary>An open tab and the picture of its patch.</summary>
         </member>
@@ -2887,6 +3416,9 @@
         </member>
         <member name="M:VL.PowerUps.TabDeck.TabDeckWindow.Drop(VL.PowerUps.TabDeck.Tab,System.Drawing.Point)">
             <summary>Moves the real tab next to the one it was dropped on.</summary>
+        </member>
+        <member name="M:VL.PowerUps.TabDeck.TabDeckWindow.Shift(System.Int32)">
+            <summary>Moves the real tab past the one next to it.</summary>
         </member>
         <member name="M:VL.PowerUps.TabDeck.TabDeckWindow.HasOnlyPicture(System.Linq.IGrouping{System.String,VL.PowerUps.TabDeck.Tab},VL.PowerUps.TabDeck.TabDeckWindow.Density)">
             <summary>The headline of the document already says what it is.</summary>

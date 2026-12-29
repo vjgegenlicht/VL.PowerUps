@@ -1,11 +1,16 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using VL.Lang.Symbols;
 using VL.Model;
 
-namespace VL.PowerUps.Combo;
+namespace VL.PowerUps.Summon;
 
 /// <summary>A node as it is written in a patch.</summary>
-readonly record struct NodeName(string Name, string Category);
+readonly record struct NodeName(string Name, string Category)
+{
+    public static NodeName Of(Node node) => new(node.NodeReference.Name.ToString(),
+        node.NodeReference.LastCategoryFullName is { Length: > 0 } category ? category : (node.GetSymbol() as INodeSymbol)?.NodeDefinition?.ParentCategory?.Category.FullName ?? "");
+}
 
 /// <summary>What was connected below a node: from which output, to which input of what.</summary>
 readonly record struct Move(NodeName Node, string Kind, string Output, string Input);
@@ -16,7 +21,7 @@ readonly record struct Move(NodeName Node, string Kind, string Output, string In
 /// </summary>
 sealed class Habits
 {
-    const string Title = "# Combo dictionary 1";
+    const string Title = "# VL.PowerUps dictionary 1";
     const int OwnWeight = 5; // what the user added counts more than what is usual for others
 
     readonly Dictionary<NodeName, Dictionary<Move, int>> _moves = new();
@@ -30,6 +35,7 @@ sealed class Habits
     /// <summary>The files public libraries consist of. A node from anywhere else may be private.</summary>
     public HashSet<string> PublicSources { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Named after Combo, the ring of suggestions this was made for. People may have such a file, so the name stays.</summary>
     public static string OwnFile => Path.Combine(VLSession.UserDocumentFolder, "VL.PowerUps.combo.tsv");
 
     // lib\net10.0-windows7.0\VL.PowerUps.dll
@@ -55,6 +61,45 @@ sealed class Habits
             if (weight == 1) habits.PublicSources.UnionWith(contents.Sources);
             return contents.Moves.Count;
         }
+    }
+
+    static Task<Habits>? s_latest;
+    static int s_latestVersion;
+
+    /// <summary>Read when one needs it for the first time and after the user added something.</summary>
+    public static Task<Habits> Get()
+    {
+        if (s_latest is null or { IsFaulted: true } || s_latestVersion != Version) (s_latest, s_latestVersion) = (Task.Run(Prepared), Version);
+        return s_latest;
+
+        static Habits Prepared()
+        {
+            var habits = Load();
+            habits.Popularity(default); // these two take a moment the first time
+            habits.AfterAny("");
+            return habits;
+        }
+    }
+
+    public static void Forget() => s_latest = null;
+
+    Dictionary<NodeName, int>? _popularity;
+
+    /// <summary>How often a node is used, above and below others.</summary>
+    public int Popularity(NodeName node)
+    {
+        if (_popularity == null)
+        {
+            var all = new Dictionary<NodeName, int>();
+            foreach (var (above, moves) in _moves)
+                foreach (var (move, count) in moves)
+                {
+                    CollectionsMarshal.GetValueRefOrAddDefault(all, above, out _) += count;
+                    CollectionsMarshal.GetValueRefOrAddDefault(all, move.Node, out _) += count;
+                }
+            _popularity = all;
+        }
+        return _popularity.GetValueOrDefault(node);
     }
 
     /// <summary>What usually comes after a node, the most frequent first. If it was never used, what comes after its relatives:
@@ -131,7 +176,7 @@ sealed class Habits
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                Trace.TraceWarning($"VL.PowerUps, Combo: {e.Message}");
+                Trace.TraceWarning($"VL.PowerUps, Summon: {e.Message}");
             }
             return contents;
 

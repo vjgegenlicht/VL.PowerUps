@@ -24,7 +24,7 @@
   <ItemGroup>
     <!-- All of these are loaded by the editor already: compile against them, never ship them. -->
     <VvvvReference Include="VL.AppServices;VL.Core;VL.Core.Skia;VL.Core.Skia.Windows;VL.Lang;VL.UI.Core;VL.UI.Forms" />
-    <VvvvReference Include="SkiaSharp;System.Reactive;Microsoft.VisualStudio.Threading;Stride.Core.Mathematics;WeifenLuo.WinFormsUI.Docking" />
+    <VvvvReference Include="SkiaSharp;ImmutableObjectGraph;NuGet.Versioning;System.Reactive;Microsoft.VisualStudio.Threading;Stride.Core.Mathematics;WeifenLuo.WinFormsUI.Docking" />
     <VvvvReference Include="Microsoft.Extensions.DependencyInjection.Abstractions;Microsoft.Extensions.Logging.Abstractions" />
     <!-- A package that comes with the editor. vvvv puts it into the NuGet cache when it starts for the first time. -->
     <Reference Include="VL.HDE" HintPath="$(VlHdeDir)\VL.HDE.dll" Private="false" />

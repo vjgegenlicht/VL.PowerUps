@@ -64,6 +64,17 @@ public sealed class SavePointWindow : PowerUpWindow
         return default;
     }
 
+    protected override IEnumerable<ClickPlace> ClickPlaces => _targets.Select(t => new ClickPlace(t.Area, t.Target));
+    protected override void PointAt(object? target) => Hover(target is Target place ? place : default);
+    protected override void Press(object target, System.Drawing.Point at) => Run((Target)target);
+    protected override void OpenMenu(object? target, System.Drawing.Point at) => ShowMenu(at);
+    protected override string? Hint => _hint;
+    protected override void ScrollBy(SKPoint at, float by)
+    {
+        _scroll += by * 96f / DeviceDpi;
+        Repaint();
+    }
+
     void Hover(Target target)
     {
         if (target == _hovered) return;
@@ -199,6 +210,7 @@ public sealed class SavePointWindow : PowerUpWindow
         _scroll = Math.Clamp(_scroll, 0, Math.Max(0, entries.Count * RowHeight - space));
         canvas.Save();
         canvas.ClipRect(SKRect.Create(0, 0, width, space));
+        Scrolled.Add(SKRect.Create(0, 0, width * dpi, space * dpi));
         for (var i = 0; i < entries.Count; i++)
         {
             var top = i * RowHeight - _scroll;

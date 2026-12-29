@@ -53,6 +53,9 @@ sealed class DefinitionLabels
         return null;
     }
 
+    /// <summary>Those one can go into, row by row.</summary>
+    public IEnumerable<(SKRect Area, PatchShapes.Definition Definition)> Places => _labels.Where(l => l.Definition.Canvas != null).Select(l => (l.Area, l.Definition));
+
     public void Draw(SKCanvas canvas)
     {
         if (_labels.Count == 0) return;

@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
 
-namespace VL.PowerUps.Combo;
+namespace VL.PowerUps.Summon;
 
 /// <summary>What was found in the patches the user chose, before any of it is kept.</summary>
 sealed class Harvest
