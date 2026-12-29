@@ -4,110 +4,6 @@
         <name>VL.PowerUps</name>
     </assembly>
     <members>
-        <member name="T:VL.PowerUps.Combo.ComboPowerUp">
-            <summary>
-            A tool for a link in the hand: hold its key, and around the mouse appears what usually comes next in vvvv's own patches. Move towards one and let go,
-            and it is placed there with the link connected. Only the direction counts. What a node offers is always in the same places, so after a while one doesn't have to read.
-            As long as no link is drawn, this costs two property reads per frame.
-            </summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.ComboPowerUp.Open">
-            <summary>Returns false if there is nothing to suggest. Then vvvv gets the key and opens the node browser.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.ComboPowerUp.Take">
-            <summary>The key was released, or the button pressed.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.ComboPowerUp.Draw(VL.Skia.CallerInfo,VL.Skia.SkiaControl,System.Action{SkiaSharp.SKCanvas,VL.PowerUps.Core.Painter,SkiaSharp.SKSize})">
-            <summary>In device independent pixels. An exception in here must not reach vvvv, it would stop drawing the patch.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.ComboPowerUp.Label(VL.PowerUps.Core.Painter,SkiaSharp.SKPoint,System.String,System.String,System.Boolean,System.Int32)">
-            <param name="side">1: it starts at that place, -1: it ends there, 0: it lies around it.</param>
-        </member>
-        <member name="T:VL.PowerUps.Combo.DictionaryDialog">
-            <summary>
-            Adds patches to the dictionary of the user: choose them, look at what was found, keep it. Nothing is stored before that.
-            Only nodes of public libraries are ticked at first, so nothing of a private project gets in by accident.
-            </summary>
-        </member>
-        <member name="T:VL.PowerUps.Combo.NodeName">
-            <summary>A node as it is written in a patch.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.NodeName.#ctor(System.String,System.String)">
-            <summary>A node as it is written in a patch.</summary>
-        </member>
-        <member name="T:VL.PowerUps.Combo.Move">
-            <summary>What was connected below a node: from which output, to which input of what.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Move.#ctor(VL.PowerUps.Combo.NodeName,System.String,System.String,System.String)">
-            <summary>What was connected below a node: from which output, to which input of what.</summary>
-        </member>
-        <member name="T:VL.PowerUps.Combo.Habits">
-            <summary>
-            The dictionary: which node usually comes below which. It comes from plain text files, those in the folder "habits" of the package
-            and the one of the user. Nothing is learned in the background, only the user adds patches, see <see cref="T:VL.PowerUps.Combo.DictionaryDialog"/>.
-            </summary>
-        </member>
-        <member name="P:VL.PowerUps.Combo.Habits.Version">
-            <summary>Changes when the user added something.</summary>
-        </member>
-        <member name="P:VL.PowerUps.Combo.Habits.PublicSources">
-            <summary>The files public libraries consist of. A node from anywhere else may be private.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Habits.Get">
-            <summary>The same for all power-ups, read when one needs it for the first time and after the user added something.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Habits.Popularity(VL.PowerUps.Combo.NodeName)">
-            <summary>How often a node is used, above and below others.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Habits.After(VL.PowerUps.Combo.NodeName)">
-            <summary>What usually comes after a node, the most frequent first. If it was never used, what comes after its relatives:
-            those with the same name in the same main category, like the Damper of Animation and the one of Animation.FrameBased.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Habits.AfterAny(System.String)">
-            <summary>What usually comes after an output with this name, whatever the node is. A guess for nodes nobody has used yet.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Habits.AddToOwn(VL.PowerUps.Combo.Habits.Contents)">
-            <summary>Adds to the file of the user. Returns how many habits it has now. Fails with an IOException if it can't be written.</summary>
-        </member>
-        <member name="T:VL.PowerUps.Combo.Habits.Contents">
-            <summary>
-            What is in a file. One habit per line, sorted, with tabs in between: how many patches do it, node, its category, output, next node,
-            its category, input, kind. That is easy to read, compare and merge, and loads fast.
-            </summary>
-        </member>
-        <member name="P:VL.PowerUps.Combo.Habits.Contents.Sources">
-            <summary>Where the nodes come from.</summary>
-        </member>
-        <member name="P:VL.PowerUps.Combo.Habits.Contents.Patches">
-            <summary>Marks of the patches in it, so that none counts twice. They don't tell which patches these are.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Habits.Contents.Read(System.String)">
-            <summary>Null if there is none.</summary>
-        </member>
-        <member name="T:VL.PowerUps.Combo.Harvest">
-            <summary>What was found in the patches the user chose, before any of it is kept.</summary>
-        </member>
-        <member name="T:VL.PowerUps.Combo.Harvest.Origin">
-            <param name="Source">The file the node comes from.</param>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Harvest.Origin.#ctor(VL.PowerUps.Combo.NodeName,System.String,System.String)">
-            <param name="Source">The file the node comes from.</param>
-        </member>
-        <member name="P:VL.PowerUps.Combo.Harvest.Origin.Source">
-            <summary>The file the node comes from.</summary>
-        </member>
-        <member name="P:VL.PowerUps.Combo.Harvest.Habits">
-            <summary>In how many patches each one is.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Harvest.IsOwn(System.String)">
-            <summary>One of the patches themselves, so what comes from there isn't public, even if a library has a file with that name.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Harvest.From(System.Collections.Generic.IEnumerable{System.String},System.Collections.Generic.IReadOnlySet{System.String},System.Threading.CancellationToken)">
-            <param name="known">The marks of patches that are in the dictionary already.</param>
-        </member>
-        <member name="M:VL.PowerUps.Combo.Harvest.Take(System.Collections.Generic.IReadOnlySet{System.String})">
-            <summary>What is left if only nodes from these files are allowed. A habit needs both of its nodes.</summary>
-        </member>
         <member name="T:VL.PowerUps.Cooldown.CooldownPowerUp">
             <summary>
             A timer for work and breaks. One chooses each time by hand, and choosing starts it. When the work time is up, something happens on the
@@ -609,20 +505,6 @@
         <member name="P:VL.PowerUps.Core.PendingLink.IsUpwards">
             <summary>True if the link is drawn from an input up to an output.</summary>
         </member>
-        <member name="T:VL.PowerUps.Core.Planting">
-            <summary>Puts new nodes into the patch.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Core.Planting.Add(VL.Model.Solution,VL.Model.Canvas,VL.Model.Patch,System.Drawing.PointF,VL.Model.ChoiceBasedNodeReference,VL.Lang.Symbols.INodeDefinitionSymbol,VL.Model.Pin,System.String)">
-            <summary>
-            Adds a node, and a link to it if there is an output. Returns what to make current: all in one, so one undo takes it back.
-            Fails with an ArgumentException, InvalidOperationException or NullReferenceException if vvvv can't do that there.
-            </summary>
-            <param name="place">In patch coordinates.</param>
-            <param name="input">The name of the input the link goes to.</param>
-        </member>
-        <member name="M:VL.PowerUps.Core.Planting.Fits(VL.Model.Pin,VL.Lang.Symbols.IPinDefinitionSymbol)">
-            <summary>Whether a link from that output may go to an input of this type.</summary>
-        </member>
         <member name="T:VL.PowerUps.Core.PowerUp`1">
             <summary>
             Base for the nodes in VL.PowerUps.HDE.vl. It registers the power-up's window with vvvv (which then stores
@@ -848,8 +730,8 @@
         </member>
         <member name="M:VL.PowerUps.Core.Tracers.Prepare(System.Collections.Generic.IEnumerable{VL.Model.Element})">
             <summary>
-            vvvv copies the whole list of a tracer for each element it wasn't asked for before. With thousands of nodes that takes minutes and
-            makes gigabytes of garbage. This adds all of them with one copy. Afterwards Observe only has to look them up.
+            vvvv copies the whole list of a tracer for each element it wasn't asked for before. With 5000 nodes that is about 0.4 s and
+            800 MB of garbage. This adds all of them with one copy. Afterwards Observe only has to look them up.
             </summary>
         </member>
         <member name="T:VL.PowerUps.FastTravel.PlacedNode">
@@ -2907,6 +2789,94 @@
         <member name="M:VL.PowerUps.SavePoint.UnsavedDocuments.Pause">
             <summary>Lets go of all documents until the next Tick.</summary>
         </member>
+        <member name="T:VL.PowerUps.Summon.DictionaryDialog">
+            <summary>
+            Adds patches to the dictionary of the user: choose them, look at what was found, keep it. Nothing is stored before that.
+            Only nodes of public libraries are ticked at first, so nothing of a private project gets in by accident.
+            </summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.NodeName">
+            <summary>A node as it is written in a patch.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.NodeName.#ctor(System.String,System.String)">
+            <summary>A node as it is written in a patch.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Move">
+            <summary>What was connected below a node: from which output, to which input of what.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Move.#ctor(VL.PowerUps.Summon.NodeName,System.String,System.String,System.String)">
+            <summary>What was connected below a node: from which output, to which input of what.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Habits">
+            <summary>
+            The dictionary: which node usually comes below which. It comes from plain text files, those in the folder "habits" of the package
+            and the one of the user. Nothing is learned in the background, only the user adds patches, see <see cref="T:VL.PowerUps.Summon.DictionaryDialog"/>.
+            </summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Habits.Version">
+            <summary>Changes when the user added something.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Habits.PublicSources">
+            <summary>The files public libraries consist of. A node from anywhere else may be private.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Habits.OwnFile">
+            <summary>Named after Combo, the ring of suggestions this was made for. People may have such a file, so the name stays.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Habits.Get">
+            <summary>Read when one needs it for the first time and after the user added something.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Habits.Popularity(VL.PowerUps.Summon.NodeName)">
+            <summary>How often a node is used, above and below others.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Habits.After(VL.PowerUps.Summon.NodeName)">
+            <summary>What usually comes after a node, the most frequent first. If it was never used, what comes after its relatives:
+            those with the same name in the same main category, like the Damper of Animation and the one of Animation.FrameBased.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Habits.AfterAny(System.String)">
+            <summary>What usually comes after an output with this name, whatever the node is. A guess for nodes nobody has used yet.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Habits.AddToOwn(VL.PowerUps.Summon.Habits.Contents)">
+            <summary>Adds to the file of the user. Returns how many habits it has now. Fails with an IOException if it can't be written.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Habits.Contents">
+            <summary>
+            What is in a file. One habit per line, sorted, with tabs in between: how many patches do it, node, its category, output, next node,
+            its category, input, kind. That is easy to read, compare and merge, and loads fast.
+            </summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Habits.Contents.Sources">
+            <summary>Where the nodes come from.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Habits.Contents.Patches">
+            <summary>Marks of the patches in it, so that none counts twice. They don't tell which patches these are.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Habits.Contents.Read(System.String)">
+            <summary>Null if there is none.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Harvest">
+            <summary>What was found in the patches the user chose, before any of it is kept.</summary>
+        </member>
+        <member name="T:VL.PowerUps.Summon.Harvest.Origin">
+            <param name="Source">The file the node comes from.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Harvest.Origin.#ctor(VL.PowerUps.Summon.NodeName,System.String,System.String)">
+            <param name="Source">The file the node comes from.</param>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Harvest.Origin.Source">
+            <summary>The file the node comes from.</summary>
+        </member>
+        <member name="P:VL.PowerUps.Summon.Harvest.Habits">
+            <summary>In how many patches each one is.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Harvest.IsOwn(System.String)">
+            <summary>One of the patches themselves, so what comes from there isn't public, even if a library has a file with that name.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Harvest.From(System.Collections.Generic.IEnumerable{System.String},System.Collections.Generic.IReadOnlySet{System.String},System.Threading.CancellationToken)">
+            <param name="known">The marks of patches that are in the dictionary already.</param>
+        </member>
+        <member name="M:VL.PowerUps.Summon.Harvest.Take(System.Collections.Generic.IReadOnlySet{System.String})">
+            <summary>What is left if only nodes from these files are allowed. A habit needs both of its nodes.</summary>
+        </member>
         <member name="T:VL.PowerUps.Summon.Library">
             <param name="IsInstalled">Otherwise vvvv only knows that it exists, and gets it from the internet.</param>
         </member>
@@ -3013,7 +2983,7 @@
             and what usually comes after the node at hand. Everything it needs is prepared, so one search takes about a millisecond.
             </summary>
         </member>
-        <member name="M:VL.PowerUps.Summon.Search.#ctor(VL.PowerUps.Summon.NodeIndex,VL.PowerUps.Combo.Habits,VL.PowerUps.Summon.Usage,System.Collections.Generic.IReadOnlyDictionary{VL.PowerUps.Combo.NodeName,System.Int32},System.Collections.Generic.IReadOnlyList{VL.PowerUps.Summon.Filter},VL.PowerUps.Summon.Shelf)">
+        <member name="M:VL.PowerUps.Summon.Search.#ctor(VL.PowerUps.Summon.NodeIndex,VL.PowerUps.Summon.Habits,VL.PowerUps.Summon.Usage,System.Collections.Generic.IReadOnlyDictionary{VL.PowerUps.Summon.NodeName,System.Int32},System.Collections.Generic.IReadOnlyList{VL.PowerUps.Summon.Filter},VL.PowerUps.Summon.Shelf)">
             <summary>
             Orders the nodes for a text. First how well the text matches, then what is usual: how often a node is used in the dictionary, how often the user took it here,
             and what usually comes after the node at hand. Everything it needs is prepared, so one search takes about a millisecond.
@@ -3048,7 +3018,7 @@
         <member name="M:VL.PowerUps.Summon.Search.Up(VL.PowerUps.Summon.Filter)">
             <summary>One step out of a category. Empty if that was the last one, and null if there was nothing to step out of.</summary>
         </member>
-        <member name="M:VL.PowerUps.Summon.Search.Relatives(VL.PowerUps.Combo.NodeName)">
+        <member name="M:VL.PowerUps.Summon.Search.Relatives(VL.PowerUps.Summon.NodeName)">
             <summary>What could take the place of a node: its versions, nodes with the same name elsewhere, then its category.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.Search.IsIn(VL.PowerUps.Summon.NodeEntry)">
@@ -3117,6 +3087,9 @@
         <member name="P:VL.PowerUps.Summon.Spot.Label">
             <summary>For the user, like "after LFO". Empty for a free one.</summary>
         </member>
+        <member name="M:VL.PowerUps.Summon.Spot.Expect(System.Collections.Generic.IEnumerable{VL.PowerUps.Summon.Move})">
+            <summary>What usually comes after it, the most frequent first. Only before anything else is asked.</summary>
+        </member>
         <member name="M:VL.PowerUps.Summon.Spot.At(VL.PowerUps.Core.ActivePatch,VL.Model.Canvas,System.Drawing.PointF)">
             <summary>What is under the mouse: a node, a link, or nothing.</summary>
         </member>
@@ -3153,7 +3126,7 @@
             <summary>With the link in the hand, whichever end it hangs on.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.Continue(System.Windows.Forms.Message@)">
-            <summary>Someone starts to type while the ring of <see cref="T:VL.PowerUps.Combo.ComboPowerUp"/> is open.</summary>
+            <summary>Someone starts to type with a link in the hand.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.Prepare">
             <summary>The nodes are read in the background. Nearly always that's done in the next frame.</summary>
@@ -3187,9 +3160,6 @@
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.Listen(System.Windows.Forms.Message@)">
             <summary>Closed. Every message of the editor comes along here, so the cheap questions first.</summary>
-        </member>
-        <member name="M:VL.PowerUps.Summon.SummonPowerUp.IsMine(VL.PowerUps.Core.PendingLink)">
-            <summary>With a link from the output of a node, the key belongs to the ring.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.IsShortcut(System.Windows.Forms.Message@)">
             <summary>While a link is drawn, vvvv has a use for these.</summary>
@@ -3257,8 +3227,9 @@
         <member name="P:VL.PowerUps.Summon.SummonPowerUp.Row.Aspect">
             <summary>Lists the nodes that are marked like this. The note says how many.</summary>
         </member>
-        <member name="M:VL.PowerUps.Summon.SummonPowerUp.AddNodes(System.String,System.Collections.Generic.IEnumerable{VL.PowerUps.Combo.NodeName},System.Int32)">
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.AddNodes(System.String,System.Collections.Generic.IEnumerable{VL.PowerUps.Summon.NodeName},System.Int32)">
             <summary>Nodes with a title above, if any of them can be used here.</summary>
+            <returns>How many.</returns>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.Suggest">
             <summary>Nothing typed yet.</summary>

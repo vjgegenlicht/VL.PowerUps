@@ -3,7 +3,6 @@ using VL.Core;
 using VL.Core.Import;
 using VL.Lang.Symbols;
 using VL.Model;
-using VL.PowerUps.Combo;
 using VL.PowerUps.Core;
 using VL.Skia;
 
@@ -45,6 +44,7 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
     string? _above; // the node whose usual followers come first
     NodeName? _aboveName;
     List<NodeName> _following = [];
+    List<NodeName> _guessed = []; // what follows other nodes, if this one is hardly known
     bool _isFiltering, _isReady;
     string? _message;
 
@@ -121,7 +121,7 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
     void SetAbove(Node node)
     {
         if (node.NodeReference == null) return;
-        _aboveName = ComboPowerUp.NameOf(node);
+        _aboveName = NodeName.Of(node);
         _above = _aboveName.Value.Name;
     }
 
@@ -133,7 +133,7 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
         return Open(surface, link.IsUpwards ? Spot.Before(hub) : Spot.After(hub), surface.PointToClient(Cursor.Position));
     }
 
-    /// <summary>Someone starts to type while the ring of <see cref="ComboPowerUp"/> is open.</summary>
+    /// <summary>Someone starts to type with a link in the hand.</summary>
     internal bool Continue(ref Message m)
     {
         if (!IsText(m) || !OpenWithLink()) return false;
@@ -177,6 +177,13 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
             if (habits != null && _aboveName is { } above)
                 foreach (var move in habits.After(above).OrderByDescending(m => _spot.Source != null && m.Output == _spot.Source.Name)) after.TryAdd(move.Node, after.Count);
             _following = after.OrderBy(a => a.Value).Select(a => a.Key).ToList();
+            _guessed = [];
+            if (habits != null && _aboveName is { } known && _spot.Source is Pin { IsInput: false } output)
+            {
+                var others = habits.AfterAny(output.Name);
+                _guessed = others.Select(m => m.Node).Where(n => !after.ContainsKey(n)).Distinct().ToList();
+                if (_spot.Kind == SpotKind.After) _spot.Expect(habits.After(known).Where(m => m.Output == output.Name).Concat(others));
+            }
             ReadLabels();
             _search = new Search(_index, habits, _usage!, after, _filters, _shelf!) { Kind = _kind };
             if (!_shelf!.KnowsLibraries) _shelf.Know(_index.Filters.Where(f => f.IsLibrary).Select(f => f.Library).Concat(_libraries.Where(l => l.IsInstalled).Select(l => l.Id)));

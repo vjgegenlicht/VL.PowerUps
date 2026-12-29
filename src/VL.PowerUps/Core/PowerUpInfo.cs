@@ -17,7 +17,6 @@ public sealed class PowerUpInfo
         FastTravel = new("Fast Travel", "Gets you to any node of the running application"),
         LinkPortal = new("Link Portal", "Go into a node with a link in the hand"),
         LiveView = new("Live View", "Shows on the links what is out of the ordinary"),
-        Combo = new("Combo", "A ring with what usually comes next, while you draw a link"),
         Summon = new("Summon", "Type a few letters and the node is there"),
         Playtime = new("Playtime", "When you worked on what, from vvvv's backups"),
         HighScore = new("High Score", "Counts how far the mouse went, and more"),

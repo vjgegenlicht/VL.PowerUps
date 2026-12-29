@@ -133,7 +133,7 @@ sealed class InventoryWindow : Form
         var tools = new List<(string, string)>();
         if (PowerUpInfo.Minimap.IsOn) tools.Add((MinimapShortcuts.Aim.ToString(), "Radar"));
         if (PowerUpInfo.LinkPortal.IsOn && KeyShortcut.Get("LinkPortal.Hold") is { } hold) tools.Add((hold.ToString(), "Portal"));
-        if (PowerUpInfo.Combo.IsOn && KeyShortcut.Get("Combo.Ring") is { } ring) tools.Add((ring.ToString(), "Combo"));
+        if (PowerUpInfo.Summon.IsOn && KeyShortcut.Get("Summon.Open") is { } summon) tools.Add((summon.ToString(), "Summon"));
         var x = Margin_ + 2f;
         foreach (var (keys, name) in tools)
         {

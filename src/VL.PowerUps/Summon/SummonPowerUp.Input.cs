@@ -70,7 +70,7 @@ public sealed partial class SummonPowerUp
         if (PendingLink.Current is { } link)
         {
             if (isDouble) return link.Candidate == null && Control.ModifierKeys == Keys.None && OpenWithLink();
-            if (isKey) return IsMine(link) && (m.LParam & (1 << 30)) == 0 && OpenWithLink();
+            if (isKey) return (m.LParam & (1 << 30)) == 0 && OpenWithLink();
             return !isAtSelection && !IsShortcut(m) && Continue(ref m);
         }
         if (IsEditingText(target)) return false;
@@ -85,9 +85,6 @@ public sealed partial class SummonPowerUp
             || views.Contains("NodeView") && views.TrueForAll(v => v is "NodeView" or "PinView") && Spot.ElementAt(canvas, active.ToPatch(mouse)) is Node { IsAnyDefinition: false };
         return isMine && Open(target, null, mouse);
     }
-
-    /// <summary>With a link from the output of a node, the key belongs to the ring.</summary>
-    static bool IsMine(PendingLink link) => link.IsUpwards || !PowerUpInfo.Combo.IsOn || link.Start.DataHub is not Pin { ParentNode.IsAnyDefinition: false, IsInput: false };
 
     /// <summary>While a link is drawn, vvvv has a use for these.</summary>
     static bool IsShortcut(in Message m) => (KeyOf(m) & Keys.KeyCode) == Keys.Space || (KeyOf(m) & (Keys.Control | Keys.Alt)) is Keys.Control or Keys.Alt;

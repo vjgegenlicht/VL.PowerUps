@@ -1,12 +1,11 @@
 using System.Diagnostics;
 using VL.Model;
-using VL.PowerUps.Combo;
 
 namespace VL.PowerUps.Summon;
 
 public sealed partial class SummonPowerUp
 {
-    const int MaxTried = 1500, MaxFitting = 100, FewFound = 5;
+    const int MaxTried = 1500, MaxFitting = 100, FewFound = 5, Usual = 6;
 
     enum RowKind { Node, Thing, Filter, Library, All, Up, Aspect, Title }
 
@@ -38,7 +37,8 @@ public sealed partial class SummonPowerUp
     void Title(string text) => _rows.Add(new Row(RowKind.Title, Note: text));
 
     /// <summary>Nodes with a title above, if any of them can be used here.</summary>
-    void AddNodes(string title, IEnumerable<NodeName> names, int max)
+    /// <returns>How many.</returns>
+    int AddNodes(string title, IEnumerable<NodeName> names, int max)
     {
         var count = 0;
         foreach (var name in names)
@@ -48,6 +48,7 @@ public sealed partial class SummonPowerUp
             if (count++ == 0) Title(title);
             _rows.Add(new Row(RowKind.Node, entry));
         }
+        return count;
     }
 
     IEnumerable<NodeName> Stars => _shelf!.Stars.OrderByDescending(_usage!.Count).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase);
@@ -59,11 +60,12 @@ public sealed partial class SummonPowerUp
         if (_spot.Node is { } old)
         {
             // Its other versions first, then what else there is of its kind
-            var name = ComboPowerUp.NameOf(old);
+            var name = NodeName.Of(old);
             foreach (var entry in _search.Relatives(name).Take(40)) _rows.Add(new Row(RowKind.Node, entry));
             return;
         }
-        AddNodes($"Usually after {_above}", _following, 5);
+        var known = AddNodes($"Usually after {_above}", _following, Usual);
+        if (known < Usual) AddNodes($"Often after {_spot.Source?.Name} of other nodes", _guessed, Usual - known);
         AddNodes("Starred", Stars, 6);
         AddNodes("Lately", _usage!.Recent, 5);
         if (_kind != NodeKind.All) return;

@@ -536,13 +536,7 @@
               <Choice Kind="ProcessAppFlag" Name="LinkPortal" />
             </p:NodeReference>
           </Node>
-          <Node Bounds="98,3730,65,19" Id="6hLdgdQY7jvYzEg9zFHw0T">
-            <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
-              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <Choice Kind="ProcessAppFlag" Name="Combo" />
-            </p:NodeReference>
-          </Node>
-          <Node Bounds="98,3820,65,19" Id="7iMehEQY8kwYzFh8zGHw1V">
+          <Node Bounds="98,3730,65,19" Id="7iMehEQY8kwYzFh8zGHw1V">
             <p:NodeReference LastCategoryFullName="HDE.PowerUps" LastDependency="VL.PowerUps.dll">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
               <Choice Kind="ProcessAppFlag" Name="Summon" />
@@ -557,16 +551,7 @@
               <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="32SAwcPRdxSpcml86zOhzv" Bounds="180,3730,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; A ring with what usually comes next: hold Tab while you draw a link from an output.">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-            <p:ValueBoxSettings>
-              <p:fontsize p:Type="Int32">9</p:fontsize>
-              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
-            </p:ValueBoxSettings>
-          </Pad>
-          <Pad Id="43TBxdQSeySqdnm97APizw" Bounds="180,3820,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; Type a few letters and place the node: press Tab in the patch.">
+          <Pad Id="43TBxdQSeySqdnm97APizw" Bounds="180,3730,330,30" ShowValueBox="true" isIOBox="true" Value="&lt; Type a few letters and place the node: press Tab in the patch.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>

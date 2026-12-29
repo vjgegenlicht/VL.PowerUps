@@ -136,10 +136,10 @@ sealed class SettingsDialog : Form
         }
         else AddWide(new Label { Text = "Choose a power-up on the left to change it, or to switch it off.", AutoSize = true, ForeColor = SystemColors.GrayText });
 
-        if (powerUp == PowerUpInfo.Combo)
+        if (powerUp == PowerUpInfo.Summon)
         {
             var dictionary = new Button { Text = "Dictionary: add patches\u2026", AutoSize = true, Margin = new Padding(3, 10, 3, 3) };
-            dictionary.Click += (_, _) => Combo.DictionaryDialog.Open(this);
+            dictionary.Click += (_, _) => Summon.DictionaryDialog.Open(this);
             AddWide(dictionary);
         }
 

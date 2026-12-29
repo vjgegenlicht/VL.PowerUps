@@ -21,13 +21,13 @@ Requires vvvv gamma 8.0 or newer.
 | Live View | the pulse button in the Minimap | Shows events, nulls and what doesn't run in the patch. |
 | Summon | <kbd>Tab</kbd> in the patch, <kbd>Shift</kbd>+<kbd>Tab</kbd> at the selection | A node browser: type a few letters and the node, IO box or pin is there. |
 
-Three more are tools for the link you are drawing. **Hold the keys and they are there, let go and they are gone.** Without the keys, drawing a link is what it always was.
+There are three tools for the link you are drawing. **For Radar and Link Portal, hold the keys and they are there, let go and they are gone.** Without the keys, drawing a link is what it always was.
 
 | Tool | While you draw a link, hold | What it does |
 |---|---|---|
 | Radar | <kbd>Ctrl</kbd>+<kbd>Shift</kbd> | Snaps to matching pins in the direction you drag. |
 | Link Portal | <kbd>Ctrl</kbd>+<kbd>Alt</kbd> | Takes the link along into nested patches and makes the pins on the way. |
-| Combo | <kbd>Tab</kbd> | A ring around the mouse with what usually comes next. |
+| Summon | <kbd>Tab</kbd>, a tap is enough | Lists what usually comes next, and what fits when you type. |
 
 An empty shortcut means that there is none at first. You can give every power-up its own in the settings.
 
@@ -68,7 +68,7 @@ Some windows have more:
 | | <kbd>Ctrl</kbd>+<kbd>Home</kbd> | To the root |
 | Inventory | <kbd>F</kbd> | Settings of the slot |
 
-Radar, Link Portal and Combo need a link in the hand, and that one is drawn with the mouse. Without it, [Summon](#summon) places and connects nodes.
+Radar and Link Portal need a link in the hand, and that one is drawn with the mouse. Without it, [Summon](#summon) places and connects nodes.
 
 ## Settings
 
@@ -314,31 +314,6 @@ It can't cost you any work:
 - Forced and Fun wait until you didn't touch mouse and keyboard for two seconds, and until vvvv is in front. They never start while you draw a link.
 - If you click the fun away within ten seconds, you're busy. Then the next time only the edge glows.
 
-### Combo
-
-Start a link from an output and hold <kbd>Tab</kbd>. Around the mouse appears a ring with what is usually connected there, at most six suggestions. The most frequent one is straight below, the next ones at the lower right and left.
-
-- **Move towards one and let go of the key**: the node is placed there, with the link. The direction is enough, you don't have to reach it. After a while your hand knows the way.
-- **Tap** <kbd>Tab</kbd> instead of holding it, and the ring stays open. Then a click chooses.
-- Let go in the middle, or press <kbd>Esc</kbd>, and only the ring closes. The link is still in your hand.
-- One undo takes back the node and the link together.
-
-- The suggestions come from a **dictionary** in the folder `habits`. It was made from published patches only: the libraries and help patches of vvvv, VL.Audio, VL.CEF, VL.OpenCV, VL.IO.OSC, VL.IO.WebSocket and VL.Fuse.
-- For a node that isn't in there, it suggests what others connect to an output with that name.
-- It only suggests what the document can use and where the types fit.
-- It looks downwards only, from an output to the next node. IO boxes aren't suggested.
-- vvvv draws some new nodes pale, for example **S+H** or **Switch**. They wait for a type, that's the same when you place them yourself.
-
-**Add your own patches:** choose **Settings… > Combo > Dictionary: add patches…**. Choose files, a folder or the patch you're in, or drop them onto the window. You see what was found before anything is kept, then click **Add to my dictionary**. The ring uses it at once, and your habits count five times as much as the others.
-
-- **Combo never reads your patches by itself**, only those you choose there. Nothing leaves your computer.
-- A habit is only the names of two nodes and their pins, for example LFO, Phase, SineWave, Phase. No values, comments or file names.
-- Nodes that aren't from a library the dictionary knows are marked **maybe private** and not ticked. Tick a library if it is a public one.
-- The same patch counts only once, however often you add it.
-- What you add is in `Documents\vvvv\gamma\VL.PowerUps.combo.tsv`. Delete the file to start over.
-
-**Share it:** **Show my file** opens the folder. Copy the file into the folder `habits` of this package under another name. Combo reads every `.tsv` there and adds them up, so each person can have a file of their own. It is plain text with one habit per line, sorted: in how many patches it is, node, category, output, next node, its category, input, kind. Look through it before you give it away. All of it together loads in about 20 ms, when you open the ring for the first time.
-
 ### Summon
 
 A node browser that is drawn into the patch. It works next to vvvv's own one, or in its place.
@@ -352,7 +327,7 @@ Press <kbd>Tab</kbd> in a patch, type, press <kbd>Enter</kbd>. What is chosen sh
 | an empty place | Places it there. |
 | a link | Puts it into the link. Lists only what fits at both ends. |
 | a node | Puts another one in its place. Its other versions come first. Links stay if the pins have the same name, others move to a free pin that fits. |
-| a link in the hand | Connects it. From an output, tap <kbd>Tab</kbd> for the ring of [Combo](#combo) and start to type. From an input, <kbd>Tab</kbd> opens it directly. |
+| a link in the hand | Connects it, whichever end it hangs on. What usually comes next is at the top. |
 
 <kbd>Backspace</kbd> in the empty field forgets about the link or node, and just places.
 
@@ -405,15 +380,32 @@ Press <kbd>Tab</kbd> in a patch, type, press <kbd>Enter</kbd>. What is chosen sh
 - **Favorites**: nodes with a star come first before you type, higher in a search, and the ★ tab lists only them.
 - **Advanced, experimental and obsolete nodes** are hidden at first, as in vvvv. That's more than half of all nodes. The last lines of the list tell how many there are, and switch them on. They are listed anyway if little else is found, if you typed the whole name, or if you took one before.
 - **Look around**: a library or category lists what is in it, step by step like folders.
-- **New libraries**: when a library arrives, its nodes are in the list at once, even while it is open. It is on top with the mark **new** until you use it. Installed libraries the document doesn't use come below, and <kbd>Enter</kbd> adds one. Those that aren't installed are listed last when you type their name, and are only downloaded from nuget.org after a second <kbd>Enter</kbd>. The order of its nodes comes from their names, and from what you take. What usually follows them comes from the dictionary of [Combo](#combo), which only changes when someone adds patches to it.
+- **New libraries**: when a library arrives, its nodes are in the list at once, even while it is open. It is on top with the mark **new** until you use it. Installed libraries the document doesn't use come below, and <kbd>Enter</kbd> adds one. Those that aren't installed are listed last when you type their name, and are only downloaded from nuget.org after a second <kbd>Enter</kbd>. The order of its nodes comes from their names, and from what you take. What usually follows them comes from [the dictionary](#the-dictionary), which only changes when someone adds patches to it.
 - **All nodes of a category**: inside a category, the first line is **Place all**. It puts them into the patch in rows, one block for each category below it, at most 200, without the advanced ones. One undo takes them back. They run as soon as they are placed, so be careful with nodes that write files or open devices. Members of types are only included when you look at **Type**.
-- **The order** comes from how well the text fits, how often a node is used in the dictionary of [Combo](#combo), and how often you took it here.
+- **The order** comes from how well the text fits, how often a node is used in [the dictionary](#the-dictionary), and how often you took it here.
 - **Before you type** it shows what usually comes next, and what you took lately.
 - **In a patch that only holds definitions** it only offers new definitions, groups and the like.
 - **What it can't do**: choosing between overloads of a node. It takes the one vvvv would take, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> lets you choose.
 - What you took is counted in `Documents\vvvv\gamma\VL.PowerUps.summon.json`: names of nodes, how often and when. Labels, stars and filters are in `VL.PowerUps.summon.view.json` next to it. Delete a file to start over.
 
 A search mostly takes 1 to 4 ms with 13,000 nodes (CoreLib, Skia, Stride and Fuse), and up to about 20 ms with a link, because then it checks types. The nodes are read once, in the background when you open it for the first time, which takes about a second. After that only what you edit is read again. While it is closed, it only looks at which key was pressed.
+
+#### The dictionary
+
+What usually comes next, and how common a node is, comes from a dictionary in the folder `habits`. It was made from published patches only: the libraries and help patches of vvvv, VL.Audio, VL.CEF, VL.OpenCV, VL.IO.OSC, VL.IO.WebSocket and VL.Fuse.
+
+- With a link from an output, up to six nodes are at the top under **Usually after …**. The link goes to the input it usually goes to.
+- For a node that is hardly in the dictionary, there is also what others connect to an output with that name.
+
+**Add your own patches:** choose **Settings… > Summon > Dictionary: add patches…**. Choose files, a folder or the patch you're in, or drop them onto the window. You see what was found before anything is kept, then click **Add to my dictionary**. It is used at once, and your habits count five times as much as the others.
+
+- **Summon never reads your patches by itself**, only those you choose there. Nothing leaves your computer.
+- A habit is only the names of two nodes and their pins, for example LFO, Phase, SineWave, Phase. No values, comments or file names.
+- Nodes that aren't from a library the dictionary knows are marked **maybe private** and not ticked. Tick a library if it is a public one.
+- The same patch counts only once, however often you add it.
+- What you add is in `Documents\vvvv\gamma\VL.PowerUps.combo.tsv`. Delete the file to start over.
+
+**Share it:** **Show my file** opens the folder. Copy the file into the folder `habits` of this package under another name. Summon reads every `.tsv` there and adds them up, so each person can have a file of their own. It is plain text with one habit per line, sorted: in how many patches it is, node, category, output, next node, its category, input, kind. Look through it before you give it away. All of it together loads in about 20 ms, when you open Summon for the first time.
 
 ### Tab Deck
 
@@ -529,13 +521,12 @@ src/VL.PowerUps/
   Playtime/
   HighScore/
   Cooldown/
-  Combo/
   Summon/
   Inventory/            the slots of all power-ups
   LiveView/
   Import.cs             one line per power-up, makes its node available
 lib/                    the built DLL
-habits/                 the dictionary of Combo, one file per person or source
+habits/                 the dictionary of Summon, one file per person or source
 deployment/             nuspec
 icon.png                the package icon
 ```

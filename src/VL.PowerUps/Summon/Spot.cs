@@ -36,6 +36,14 @@ sealed class Spot
     readonly Dictionary<ITypeSymbol, bool> _takes = new(), _gives = new();
     readonly Dictionary<NodeEntry, (string? Input, string? Output)?> _known = new();
 
+    readonly Dictionary<NodeName, string> _usual = new(); // the input the link usually goes to
+
+    /// <summary>What usually comes after it, the most frequent first. Only before anything else is asked.</summary>
+    public void Expect(IEnumerable<Move> moves)
+    {
+        foreach (var move in moves) _usual.TryAdd(move.Node, move.Input);
+    }
+
     public static readonly Spot Free = new();
     public static Spot After(DataHub source) => new() { Kind = SpotKind.After, Source = source, Label = $"after {NameOf(source)}" };
     public static Spot Before(DataHub sink) => new() { Kind = SpotKind.Before, Sink = sink, Label = $"before {NameOf(sink)}" };
@@ -94,7 +102,11 @@ sealed class Spot
     {
         switch (Kind)
         {
-            case SpotKind.After: return solution.GetNewElement(Source!) is { } source ? After(source) : null;
+            case SpotKind.After:
+                if (solution.GetNewElement(Source!) is not { } source) return null;
+                var after = After(source);
+                foreach (var (next, input) in _usual) after._usual[next] = input;
+                return after;
             case SpotKind.Before: return solution.GetNewElement(Sink!) is { } sink ? Before(sink) : null;
             case SpotKind.Between: return solution.GetNewElement(Link!) is { } link ? Between(link) : null;
             case SpotKind.Instead: return solution.GetNewElement(Node!) is { } node ? Instead(node) : null;
@@ -114,8 +126,9 @@ sealed class Spot
 
     public (string? Input, string? Output)? PinsFor(INodeDefinitionSymbol definition, bool isRegion)
     {
-        // The one with the same name first, like Layer to Layer
-        var input = Source == null ? null : definition.Inputs.Where(IsShown).OrderByDescending(i => i.Name == Source.Name).FirstOrDefault(TakesSource)?.Name;
+        // The usual one first, then the one with the same name, like Layer to Layer
+        var usual = _usual.Count == 0 ? null : _usual.GetValueOrDefault(new(definition.Name.ToString(), definition.ParentCategory.Category.FullName));
+        var input = Source == null ? null : definition.Inputs.Where(IsShown).OrderByDescending(i => i.Name == usual).ThenByDescending(i => i.Name == Source.Name).FirstOrDefault(TakesSource)?.Name;
         var output = Sink == null ? null : definition.Outputs.Where(IsShown).OrderByDescending(o => o.Name == Sink.Name).FirstOrDefault(GivesSink)?.Name;
         if (!isRegion && (Source != null && input == null || Sink != null && output == null)) return null;
         return (input, output); // a link can enter a region anywhere
