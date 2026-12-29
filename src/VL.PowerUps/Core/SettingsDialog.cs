@@ -14,10 +14,12 @@ sealed class SettingsDialog : Form
 
     readonly List<KeyBox> _boxes = new();
     readonly Dictionary<PowerUpInfo, CheckBox> _switches = new();
+    readonly List<(PowerUpInfo PowerUp, CheckBox Box)> _invitations = new();
     readonly List<System.Action> _apply = new();
     readonly ListBox _list = new() { Dock = DockStyle.Left, Width = 140, IntegralHeight = false, BorderStyle = BorderStyle.None, DrawMode = DrawMode.OwnerDrawFixed };
     readonly Panel _space = new() { Dock = DockStyle.Fill };
     readonly List<(PowerUpInfo? PowerUp, Panel Page)> _pages = new();
+    readonly List<int> _listed = new(); // of the pages. One to be tried out only comes with its switch
     readonly ToolTip _tips = new();
     readonly Label _status = new() { Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.Firebrick };
 
@@ -58,6 +60,12 @@ sealed class SettingsDialog : Form
 
         AddPage(null);
         foreach (var powerUp in PowerUpInfo.All) AddPage(powerUp);
+        foreach (var (powerUp, box) in _invitations)
+        {
+            var isOn = _switches[powerUp];
+            box.CheckedChanged += (_, _) => isOn.Checked = box.Checked;
+            isOn.CheckedChanged += (_, _) => box.Checked = isOn.Checked;
+        }
 
         var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
         var ok = new Button { Text = "OK", AutoSize = true, DialogResult = DialogResult.OK };
@@ -71,14 +79,26 @@ sealed class SettingsDialog : Form
 
         _list.BackColor = SystemColors.ControlLight;
         _list.ItemHeight = 26;
-        _list.Items.AddRange([.. _pages.Select(p => (object)(p.PowerUp?.Name ?? "General"))]);
+        List();
         _list.DrawItem += DrawItem;
-        _list.SelectedIndexChanged += (_, _) => ShowPage(_list.SelectedIndex);
+        _list.SelectedIndexChanged += (_, _) => { if (_list.SelectedIndex >= 0) ShowPage(_listed[_list.SelectedIndex]); };
         Controls.AddRange([_space, _list, bottom]); // the last one takes its place first
-        _list.SelectedIndex = Math.Max(0, _pages.FindIndex(p => p.PowerUp == first));
+        _list.SelectedIndex = Math.Max(0, _listed.FindIndex(i => _pages[i].PowerUp == first));
         ActiveControl = _list;
         Check();
         ResumeLayout(true);
+    }
+
+    /// <summary>One that was listed stays until the window closes, so that nothing jumps when it is switched off.</summary>
+    void List()
+    {
+        for (var i = 0; i < _pages.Count; i++)
+        {
+            if (_listed.Contains(i) || _pages[i].PowerUp is { Invitation: not null } powerUp && !_switches[powerUp].Checked) continue;
+            var at = _listed.Count(l => l < i);
+            _listed.Insert(at, i);
+            _list.Items.Insert(at, _pages[i].PowerUp?.Name ?? "General");
+        }
     }
 
     protected override void OnDpiChanged(DpiChangedEventArgs e)
@@ -97,7 +117,7 @@ sealed class SettingsDialog : Form
     {
         if (e.Index < 0) return;
         e.DrawBackground();
-        var isOff = _pages[e.Index].PowerUp is { } powerUp && !_switches[powerUp].Checked;
+        var isOff = _pages[_listed[e.Index]].PowerUp is { } powerUp && !_switches[powerUp].Checked;
         var area = e.Bounds;
         area.X += LogicalToDeviceUnits(10);
         area.Width -= LogicalToDeviceUnits(12);
@@ -127,6 +147,7 @@ sealed class SettingsDialog : Form
             isOn.CheckedChanged += (_, _) =>
             {
                 foreach (var control in choosable) control.Enabled = isOn.Checked;
+                List();
                 _list.Invalidate();
                 Check();
             };
@@ -141,6 +162,7 @@ sealed class SettingsDialog : Form
             var dictionary = new Button { Text = "Dictionary: add patches\u2026", AutoSize = true, Margin = new Padding(3, 10, 3, 3) };
             dictionary.Click += (_, _) => Summon.DictionaryDialog.Open(this);
             AddWide(dictionary);
+            choosable.Add(dictionary);
         }
 
         var shortcuts = KeyShortcut.All.Where(s => s.PowerUp == powerUp).ToList();
@@ -165,6 +187,15 @@ sealed class SettingsDialog : Form
             folder.Click += (_, _) => Process.Start(new ProcessStartInfo(VLSession.UserDocumentFolder) { UseShellExecute = true });
             AddWide(reset);
             AddWide(folder);
+
+            AddWide(new Label { Text = "To try out", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 18, 3, 3) });
+            foreach (var candidate in PowerUpInfo.All.Where(p => p.Invitation != null))
+            {
+                // The same switch as on its page, which is made later
+                var box = new CheckBox { Text = $"{candidate.Name}: {candidate.Invitation}", Checked = candidate.IsOn, AutoSize = true };
+                AddWide(box);
+                _invitations.Add((candidate, box));
+            }
         }
         foreach (var control in choosable) control.Enabled = powerUp?.IsOn ?? true;
 

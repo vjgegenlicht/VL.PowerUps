@@ -117,6 +117,12 @@ sealed class NodeIndex
     static readonly ConditionalWeakTable<ISymbolSource, NodeEntry[]> s_sources = new();
     static NodeIndex? s_latest;
 
+    public static void Forget()
+    {
+        s_latest = null;
+        s_sources.Clear();
+    }
+
     readonly Dictionary<NodeName, NodeEntry> _byName = new();
     readonly WeakReference<ISymbolSource>[] _from;
     readonly bool[] _friends;

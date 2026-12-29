@@ -534,6 +534,9 @@
         <member name="P:VL.PowerUps.Core.PowerUpInfo.Name">
             <summary>As in the menu. Don't change it between versions, the settings use it too.</summary>
         </member>
+        <member name="P:VL.PowerUps.Core.PowerUpInfo.Invitation">
+            <summary>What the user reads before trying it. Such a one is off at first, and nothing shows that it exists, except for one line in the settings. Null for all others.</summary>
+        </member>
         <member name="P:VL.PowerUps.Core.PowerUpInfo.Toggle">
             <summary>Opens or closes its window. Null for those without one, and until vvvv started it.</summary>
         </member>
@@ -682,6 +685,9 @@
         </member>
         <member name="M:VL.PowerUps.Core.SettingsDialog.Open(System.Windows.Forms.IWin32Window,VL.PowerUps.Core.PowerUpInfo)">
             <param name="powerUp">Whose page to show first. Null for the general one.</param>
+        </member>
+        <member name="M:VL.PowerUps.Core.SettingsDialog.List">
+            <summary>One that was listed stays until the window closes, so that nothing jumps when it is switched off.</summary>
         </member>
         <member name="M:VL.PowerUps.Core.SettingsDialog.Check">
             <summary>Marks what is used twice, by another power-up of the same kind or by vvvv. Those that are off don't use any.</summary>
@@ -3112,6 +3118,9 @@
             vvvv's own node browser stays as it is, and one key hands over to it. As long as this one is closed, it only looks at keys and double clicks that go to the patch.
             </summary>
             <summary>Everything without the mouse: it opens at what is selected, and one key goes through the places where the new node can go.</summary>
+        </member>
+        <member name="M:VL.PowerUps.Summon.SummonPowerUp.Forget">
+            <summary>Switched off, nothing of it stays in memory.</summary>
         </member>
         <member name="M:VL.PowerUps.Summon.SummonPowerUp.IsEditingText(System.Windows.Forms.Control)">
             <summary>vvvv edits labels and values in the same window, then the key belongs to the text.</summary>

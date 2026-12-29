@@ -59,11 +59,21 @@ public sealed partial class SummonPowerUp : IMessageFilter, IDisposable
             else Application.RemoveMessageFilter(this);
             _isFiltering = isOn;
             Close();
+            if (!isOn) Forget();
         }
         if (_surface is not { } surface) return;
         if (surface.IsDisposed || !surface.Focused || ActivePatch.Current?.Control != surface || PendingLink.Current?.Handler != _handler) Close();
         else if (!_isReady) Prepare();
         else if (++_frames % 30 == 0) LookForChanges();
+    }
+
+    /// <summary>Switched off, nothing of it stays in memory.</summary>
+    void Forget()
+    {
+        (_learning, _usage, _shelf, _look) = (null, null, null, null);
+        (_libraries, _following, _guessed) = ([], [], []);
+        Habits.Forget();
+        NodeIndex.Forget();
     }
 
     /// <summary>vvvv edits labels and values in the same window, then the key belongs to the text.</summary>

@@ -17,7 +17,7 @@ public sealed class PowerUpInfo
         FastTravel = new("Fast Travel", "Gets you to any node of the running application"),
         LinkPortal = new("Link Portal", "Go into a node with a link in the hand"),
         LiveView = new("Live View", "Shows on the links what is out of the ordinary"),
-        Summon = new("Summon", "Type a few letters and the node is there"),
+        Summon = new("Summon", "Type a few letters and the node is there", "A node browser in the patch. Press Tab and type"),
         Playtime = new("Playtime", "When you worked on what, from vvvv's backups"),
         HighScore = new("High Score", "Counts how far the mouse went, and more"),
         Cooldown = new("Cooldown", "A timer for work and breaks");
@@ -28,14 +28,17 @@ public sealed class PowerUpInfo
     public string Name { get; }
     public string Description { get; }
 
-    PowerUpInfo(string name, string description)
+    /// <summary>What the user reads before trying it. Such a one is off at first, and nothing shows that it exists, except for one line in the settings. Null for all others.</summary>
+    internal string? Invitation { get; }
+
+    PowerUpInfo(string name, string description, string? invitation = null)
     {
-        (Name, Description) = (name, description);
+        (Name, Description, Invitation) = (name, description, invitation);
         s_all.Add(this);
     }
 
     string Key => Name.Replace(" ", "") + ".IsOn";
-    public bool IsOn => _isOn ??= Settings.Get(Key) != "off";
+    public bool IsOn => _isOn ??= Settings.Get(Key) is { } value ? value != "off" : Invitation == null;
 
     public void Switch(bool isOn)
     {

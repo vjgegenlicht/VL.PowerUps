@@ -19,15 +19,15 @@ Requires vvvv gamma 8.0 or newer.
 | Playtime | | Tells when you patched and on what, from the times of vvvv's own backups. |
 | High Score | | Counts how far your mouse travels, what you place and what you regret, with records and achievements. |
 | Live View | the pulse button in the Minimap | Shows events, nulls and what doesn't run in the patch. |
-| Summon | <kbd>Tab</kbd> in the patch, <kbd>Shift</kbd>+<kbd>Tab</kbd> at the selection | A node browser: type a few letters and the node, IO box or pin is there. |
 
-There are three tools for the link you are drawing. **For Radar and Link Portal, hold the keys and they are there, let go and they are gone.** Without the keys, drawing a link is what it always was.
+Two more are tools for the link you are drawing. **Hold the keys and they are there, let go and they are gone.** Without the keys, drawing a link is what it always was.
 
 | Tool | While you draw a link, hold | What it does |
 |---|---|---|
 | Radar | <kbd>Ctrl</kbd>+<kbd>Shift</kbd> | Snaps to matching pins in the direction you drag. |
 | Link Portal | <kbd>Ctrl</kbd>+<kbd>Alt</kbd> | Takes the link along into nested patches and makes the pins on the way. |
-| Summon | <kbd>Tab</kbd>, a tap is enough | Lists what usually comes next, and what fits when you type. |
+
+**To try out:** [Summon](#summon), a node browser in the patch. It is off at first, and then nothing of it is there. Switch it on in the settings, under **General**.
 
 An empty shortcut means that there is none at first. You can give every power-up its own in the settings.
 
@@ -68,7 +68,7 @@ Some windows have more:
 | | <kbd>Ctrl</kbd>+<kbd>Home</kbd> | To the root |
 | Inventory | <kbd>F</kbd> | Settings of the slot |
 
-Radar and Link Portal need a link in the hand, and that one is drawn with the mouse. Without it, [Summon](#summon) places and connects nodes.
+Radar and Link Portal need a link in the hand, and that one is drawn with the mouse. [Summon](#summon) can place and connect nodes without it, if you switched it on.
 
 ## Settings
 
@@ -317,6 +317,8 @@ It can't cost you any work:
 ### Summon
 
 A node browser that is drawn into the patch. It works next to vvvv's own one, or in its place.
+
+**It is off at first.** Choose **Power-up Settings** in vvvv's menu, and under **General** tick **Summon**. Then it has a page of its own there. As long as it is off, it takes no keys, reads no nodes and no dictionary, and vvvv works as always.
 
 Press <kbd>Tab</kbd> in a patch, type, press <kbd>Enter</kbd>. What is chosen shows up in the patch before you take it, with its pins and links.
 

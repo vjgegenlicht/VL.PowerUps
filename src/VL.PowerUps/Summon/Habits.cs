@@ -81,6 +81,8 @@ sealed class Habits
         }
     }
 
+    public static void Forget() => s_latest = null;
+
     Dictionary<NodeName, int>? _popularity;
 
     /// <summary>How often a node is used, above and below others.</summary>
